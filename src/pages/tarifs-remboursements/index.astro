@@ -1,0 +1,112 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import AppelFinal from '../../components/AppelFinal.astro';
+import { formaterPrix, lien, praticiensDuSoin, soinsTries } from '../../lib/contenu';
+import { photosCabinet } from '../../lib/photos';
+
+const soins = await soinsTries();
+const lignes = await Promise.all(soins.map(async (soin) => ({ soin, praticiens: await praticiensDuSoin(soin.id) })));
+---
+<BaseLayout
+  photoEntete={photosCabinet.ombresFeuilles}
+  titre="Tarifs et remboursements"
+  description="Tarifs des séances d'ostéopathie, kinésithérapie, diététique et sophrologie au cabinet Sève à Namur, et remboursements possibles selon votre mutuelle."
+>
+  <FilAriane etapes={[{ libelle: 'Tarifs et remboursements' }]} />
+  <PageEntete photo={photosCabinet.ombresFeuilles} position="center 60%" intro="Le prix de chaque séance, et ce que votre mutuelle peut rembourser.">Tarifs et remboursements, <em>sans surprise.</em></PageEntete>
+
+  <section class="section conteneur" aria-labelledby="titre-tarifs">
+    <h2 class="section__titre" id="titre-tarifs" data-reveal>Le prix <em>d'une séance.</em></h2>
+    <div class="tableau-defilant" data-reveal tabindex="0" role="region" aria-label="Tableau des tarifs">
+      <table class="tarifs">
+        <caption>Tarifs des séances au cabinet Sève</caption>
+        <thead>
+          <tr>
+            <th scope="col">Soin</th>
+            <th scope="col">Praticien</th>
+            <th scope="col">Durée</th>
+            <th scope="col">Tarif</th>
+          </tr>
+        </thead>
+        <tbody>
+          {lignes.flatMap(({ soin, praticiens }) => praticiens.map((p) => (
+            <tr>
+              <th scope="row"><a href={lien(`soins/${soin.id}/`)}>{soin.data.nom}</a></th>
+              <td data-libelle="Praticien"><a href={lien(`equipe/${p.id}/`)}>{p.data.nom}</a></td>
+              <td data-libelle="Durée">{p.data.duree} min</td>
+              <td data-libelle="Tarif">{formaterPrix(p.data.tarif)}</td>
+            </tr>
+          )))}
+        </tbody>
+      </table>
+    </div>
+    <p class="tarifs__note" data-reveal>Les soins de santé sont exonérés de TVA. Une attestation vous est remise après chaque séance pour votre mutuelle.</p>
+  </section>
+
+  <section class="section conteneur" aria-labelledby="titre-remboursements">
+    <h2 class="section__titre" id="titre-remboursements" data-reveal>Ce qui peut <em>être remboursé.</em></h2>
+    <div class="remboursements">
+      {soins.map((soin) => (
+        <div data-reveal>
+          <h3>{soin.data.nom}</h3>
+          <p>{soin.data.remboursement}</p>
+        </div>
+      ))}
+    </div>
+    <aside class="encadre" data-reveal aria-label="À savoir">
+      <p><strong>Les conditions changent selon votre mutuelle et votre contrat.</strong> Renseignez-vous auprès d'elle avant votre première séance : le cabinet ne peut pas vous garantir un montant de remboursement.</p>
+    </aside>
+  </section>
+
+  <section class="section conteneur pratique" aria-labelledby="titre-pratique">
+    <h2 class="section__titre" id="titre-pratique" data-reveal>Paiement <em>et annulation.</em></h2>
+    <div class="pratique__grille">
+      <div data-reveal>
+        <h3>Moyens de paiement</h3>
+        <p>Bancontact, Payconiq ou espèces, à la fin de la séance.</p>
+      </div>
+      <div data-reveal>
+        <h3>Annulation</h3>
+        <p>Prévenez le secrétariat au moins 24 h à l'avance. Un rendez-vous non annulé à temps peut vous être facturé.</p>
+      </div>
+    </div>
+  </section>
+
+  <AppelFinal rangAvis={2} />
+</BaseLayout>
+
+<style>
+  .tableau-defilant { overflow-x: auto; max-width: 60rem; }
+  .tarifs { width: 100%; border-collapse: collapse; font-size: 1.1rem; }
+  .tarifs caption { text-align: left; margin-bottom: 1rem; color: var(--texte-doux); }
+  .tarifs th, .tarifs td { padding: 1rem 1.25rem; text-align: left; vertical-align: baseline; }
+  .tarifs thead th { font-size: .95rem; font-weight: 600; color: var(--texte-doux); padding-top: 0; }
+  .tarifs tbody tr:nth-child(odd) { background: var(--fond-2); }
+  .tarifs tbody tr > :first-child { border-radius: .8rem 0 0 .8rem; }
+  .tarifs tbody tr > :last-child { border-radius: 0 .8rem .8rem 0; }
+  .tarifs tbody th { font-family: var(--titre); font-weight: 400; font-size: 1.4rem; font-variation-settings: "SOFT" 100; }
+  .tarifs a { text-decoration: none; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size .5s var(--courbe); }
+  .tarifs a:hover, .tarifs a:focus-visible { background-size: 100% 1px; }
+  .tarifs td:last-child { font-weight: 700; white-space: nowrap; }
+  .tarifs__note { margin: 1.5rem 0 0; color: var(--texte-doux); max-width: 60ch; }
+  .remboursements { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 4rem; max-width: 64rem; }
+  .remboursements h3, .pratique h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); margin-bottom: .5rem; }
+  .remboursements p, .pratique p { margin: 0; font-size: 1.1rem; max-width: 42ch; }
+  .encadre { margin-top: 3rem; max-width: 52rem; padding: 1.5rem 1.75rem; border-radius: var(--rayon); background: var(--fond-2); }
+  .encadre p { margin: 0; font-size: 1.15rem; }
+  .pratique__grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 4rem; max-width: 64rem; }
+  @media (max-width: 860px) {
+    .remboursements, .pratique__grille { grid-template-columns: minmax(0, 1fr); }
+    .tarifs th, .tarifs td { padding: .8rem .75rem; }
+  }
+  @media (max-width: 600px) {
+    .tarifs thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .tarifs tbody tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .3rem .75rem; padding: 1rem 1.1rem; border-radius: .9rem; margin-bottom: .5rem; }
+    .tarifs tbody tr > :first-child, .tarifs tbody tr > :last-child { border-radius: 0; }
+    .tarifs tbody th { grid-column: 1 / -1; padding: 0 0 .3rem; }
+    .tarifs tbody td { padding: 0; }
+    .tarifs tbody td::before { content: attr(data-libelle); display: block; font-size: .85rem; font-weight: 400; color: var(--texte-doux); }
+  }
+</style>

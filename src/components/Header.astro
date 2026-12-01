@@ -1,0 +1,64 @@
+---
+import cabinet from '../data/cabinet.json';
+import Icone from './Icone.astro';
+import Recherche from './Recherche.astro';
+import ReglagesLecture from './ReglagesLecture.astro';
+
+interface Props {
+  surHero?: boolean;
+}
+const { surHero = false } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const cheminActuel = Astro.url.pathname;
+const estActif = (chemin: string) => cheminActuel.startsWith(base + chemin);
+---
+<header class:list={['entete', { 'entete--sur-hero': surHero }]} data-entete>
+  <div class="conteneur entete__barre">
+    <a class="entete__logo" href={base}>Sève<span class="visuellement-cache">, retour à l'accueil</span></a>
+    <nav class="entete__nav" aria-label="Navigation principale">
+      <ul>
+        {cabinet.navigation.map((lien) => (
+          <li><a href={base + lien.chemin} aria-current={estActif(lien.chemin) ? 'page' : undefined}>{lien.libelle}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="entete__actions">
+      <span class="entete__ordinateur"><Recherche /></span>
+      <ReglagesLecture />
+      <button class="entete__menu" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="menu-mobile" aria-label="Menu" data-menu-ouvrir>
+        <Icone nom="menu" /><span class="libelle" aria-hidden="true">Menu</span>
+      </button>
+      <a class="pastille" href={`${base}rendez-vous/`}>Rendez-vous</a>
+    </div>
+  </div>
+</header>
+
+<dialog class="menu-mobile" id="menu-mobile" aria-label="Menu">
+  <div class="conteneur">
+    <div class="menu-mobile__haut">
+      <a class="entete__logo" href={base}>Sève<span class="visuellement-cache">, retour à l'accueil</span></a>
+      <button class="menu-mobile__fermer" type="button" data-menu-fermer>
+        <Icone nom="fermer" />Fermer
+      </button>
+    </div>
+    <nav aria-label="Navigation principale (mobile)">
+      <ul class="menu-mobile__liens">
+        <li><a href={base} aria-current={cheminActuel === base ? 'page' : undefined}>Accueil</a></li>
+        {cabinet.navigation.map((lien) => (
+          <li><a href={base + lien.chemin} aria-current={estActif(lien.chemin) ? 'page' : undefined}>{lien.libelle}</a></li>
+        ))}
+      </ul>
+    </nav>
+    <div class="menu-mobile__bas">
+      <a class="btn" href={`${base}rendez-vous/`}>Prendre rendez-vous</a>
+      <button class="lien-fleche menu-mobile__recherche" type="button" data-recherche-ouvrir><Icone nom="loupe" />Rechercher sur le site</button>
+      <a class="lien-fleche tel-lien" href={`tel:${cabinet.telephoneLien}`}><Icone nom="telephone" />Appeler le secrétariat</a>
+      <p class="tel-texte">Secrétariat : {cabinet.telephone}</p>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  import { initEntete } from '../scripts/entete.js';
+  initEntete();
+</script>

@@ -1,0 +1,44 @@
+---
+interface Props {
+  id: string;
+  nom: string;
+  libelle: string;
+  libelleErreur: string;
+  type?: 'text' | 'email' | 'tel' | 'textarea' | 'select';
+  requis?: boolean;
+  aide?: string;
+  autocomplete?: string;
+  options?: { valeur: string; texte: string }[];
+  valeur?: string;
+}
+const { id, nom, libelle, libelleErreur, type = 'text', requis = false, aide, autocomplete, options = [], valeur } = Astro.props;
+const decrit = [aide ? `${id}-aide` : null, `${id}-erreur`].filter(Boolean).join(' ');
+---
+<div class="champ">
+  <label class="champ__label" for={id}>{libelle}{!requis && <span class="champ__facultatif"> (facultatif)</span>}</label>
+  {aide && <p class="champ__aide" id={`${id}-aide`}>{aide}</p>}
+  {type === 'textarea' ? (
+    <textarea class="champ__saisie" id={id} name={nom} required={requis} aria-describedby={decrit} data-libelle={libelleErreur} autocomplete={autocomplete}></textarea>
+  ) : type === 'select' ? (
+    <select class="champ__saisie" id={id} name={nom} required={requis} aria-describedby={decrit} data-libelle={libelleErreur}>
+      {options.map((o) => <option value={o.valeur} selected={o.valeur === valeur}>{o.texte}</option>)}
+    </select>
+  ) : (
+    <input
+      class="champ__saisie"
+      id={id}
+      name={nom}
+      type={type}
+      required={requis}
+      aria-describedby={decrit}
+      data-libelle={libelleErreur}
+      autocomplete={autocomplete}
+      inputmode={type === 'tel' ? 'tel' : undefined}
+    />
+  )}
+  <p class="champ__erreur" id={`${id}-erreur`} hidden></p>
+</div>
+
+<style>
+  .champ__facultatif { font-weight: 400; color: var(--texte-doux); }
+</style>

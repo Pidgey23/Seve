@@ -1,0 +1,51 @@
+---
+const phrase = [
+  { texte: 'Ici, on prend le temps.' },
+  { texte: 'Quarante-cinq minutes', accent: true },
+  { texte: 'pour vous écouter, vous expliquer, puis vous soigner.' },
+];
+const mots = phrase.flatMap((morceau) => morceau.texte.split(' ').map((mot) => ({ mot, accent: !!morceau.accent })));
+const chiffres = [
+  { valeur: 2017, avant: 'depuis', apres: '', libelle: 'à Namur, près de la gare' },
+  { valeur: 4, avant: '', apres: '', libelle: 'praticiens qui se parlent' },
+  { valeur: 45, avant: '', apres: ' min', libelle: 'pour une séance d’ostéopathie' },
+  { valeur: 1, avant: '', apres: '', libelle: 'maison de plain-pied' },
+];
+---
+<section class="manifeste section conteneur" aria-label="Notre façon de travailler" data-manifeste>
+  <p class="manifeste__phrase">
+    {mots.map(({ mot, accent }) => (
+      <><span class:list={['manifeste__mot', { 'manifeste__mot--accent': accent }]}>{mot}</span>{' '}</>
+    ))}
+  </p>
+  <dl class="chiffres">
+    {chiffres.map((c) => (
+      <div class="chiffres__item" data-reveal>
+        <dt class="chiffres__libelle">{c.libelle}</dt>
+        <dd class="chiffres__valeur">
+          {c.avant && <span class="chiffres__avant">{c.avant} </span>}<span data-compteur={c.valeur}>{c.valeur}</span>{c.apres}
+        </dd>
+      </div>
+    ))}
+  </dl>
+</section>
+
+<script>
+  import { initManifeste } from '../scripts/manifeste.js';
+  initManifeste();
+</script>
+
+<style>
+  .manifeste__phrase { margin: 0; max-width: 22ch; font-family: var(--titre); font-weight: 400; font-variation-settings: "SOFT" 100, "opsz" 144; font-size: clamp(2.3rem, 1.2rem + 4.4vw, 6rem); line-height: 1.04; letter-spacing: -.02em; }
+  .manifeste__mot { color: var(--texte-doux); transition: color .5s var(--courbe); }
+  .manifeste__mot--accent { font-style: italic; font-weight: 300; }
+  .manifeste__mot:global(.allume) { color: var(--texte); }
+  .manifeste__mot--accent:global(.allume) { color: var(--accent); }
+  :global(.sans-js) .manifeste__mot { color: var(--texte); }
+  .chiffres { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem 3rem; margin: clamp(3.5rem, 8vw, 6rem) 0 0; }
+  .chiffres__item { display: flex; flex-direction: column-reverse; gap: .4rem; }
+  .chiffres__valeur { margin: 0; font-family: var(--titre); font-size: clamp(2.6rem, 1.6rem + 3vw, 4.6rem); line-height: 1; font-variation-settings: "SOFT" 100, "opsz" 144; font-variant-numeric: tabular-nums; }
+  .chiffres__avant { font-style: italic; font-weight: 300; color: var(--accent); font-size: .55em; }
+  .chiffres__libelle { color: var(--texte-doux); font-size: 1rem; max-width: 18ch; }
+  @media (max-width: 860px) { .chiffres { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+</style>

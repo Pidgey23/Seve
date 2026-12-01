@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Agenda from '../../components/Agenda.astro';
+import Rappel112 from '../../components/Rappel112.astro';
+import cabinet from '../../data/cabinet.json';
+---
+<BaseLayout
+  titre="Prendre rendez-vous"
+  description="Demandez un rendez-vous en ligne avec l'ostéopathe, le kiné, la diététicienne ou la sophrologue du cabinet Sève à Namur. Confirmation par e-mail."
+>
+  <FilAriane etapes={[{ libelle: 'Prendre rendez-vous' }]} />
+  <PageEntete intro="Choisissez le soin, le jour et le créneau. Le secrétariat vous confirme ensuite le rendez-vous par e-mail.">Prendre rendez-vous, <em>en deux minutes.</em></PageEntete>
+  <div class="conteneur rdv">
+    <Agenda />
+    <aside class="rdv__aside" aria-label="Autres moyens de contact">
+      <Rappel112 />
+      <p>Vous préférez parler à quelqu'un ? Le secrétariat répond au
+        <a class="tel-lien" href={`tel:${cabinet.telephoneLien}`}>{cabinet.telephone}</a><span class="tel-texte">{cabinet.telephone}</span>.
+      </p>
+    </aside>
+  </div>
+</BaseLayout>
+
+<style>
+  .rdv { padding-bottom: clamp(4rem, 10vw, 8rem); }
+  .rdv__aside { margin-top: clamp(4rem, 8vw, 6rem); display: grid; gap: 1rem; color: var(--texte-doux); }
+  .rdv__aside p { margin: 0; }
+  .rdv__aside a, .rdv__aside .tel-texte { color: var(--texte); font-weight: 600; }
+</style>

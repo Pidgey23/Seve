@@ -1,0 +1,77 @@
+---
+import { Picture } from 'astro:assets';
+import Icone from './Icone.astro';
+import { couleurPraticien, formaterPrix, lien, praticiensDuSoin, soinsTries } from '../lib/contenu';
+
+interface Props {
+  niveauTitre?: 'h2' | 'h3';
+}
+const { niveauTitre = 'h3' } = Astro.props;
+const Titre = niveauTitre;
+const soins = await soinsTries();
+const bandes = await Promise.all(soins.map(async (soin) => ({ soin, praticien: (await praticiensDuSoin(soin.id))[0] })));
+---
+<ul class="bandes" data-bandes>
+  {bandes.map(({ soin, praticien }) => (
+    <li class="bande" data-bande>
+      <a class="bande__lien" href={lien(`soins/${soin.id}/`)}>
+        <div class="bande__haut">
+          <Titre class="bande__nom">{soin.data.nom}</Titre>
+          {praticien && <span class="bande__prix">{praticien.data.duree} min · {formaterPrix(praticien.data.tarif)}</span>}
+        </div>
+        <div class="bande__corps">
+          <div class="bande__interieur">
+            {praticien && (
+              <Picture
+                class="bande__photo photo-arrondie"
+                src={praticien.data.photo}
+                formats={['avif', 'webp']}
+                widths={[320, 480, 640]}
+                sizes="(max-width: 860px) 40vw, 18rem"
+                alt=""
+              />
+            )}
+            <div class="bande__texte">
+              <span class="bande__accroche">{soin.data.accroche}</span>
+              {praticien && (
+                <span class="bande__praticien"><span class="pastille-couleur" style={`--c:${couleurPraticien(praticien)}`}></span>avec {praticien.data.nom}</span>
+              )}
+              <span class="bande__fleche">Découvrir le soin<Icone nom="fleche" /></span>
+            </div>
+          </div>
+        </div>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<script>
+  import { initBandes } from '../scripts/bandes.js';
+  initBandes();
+</script>
+
+<style>
+  .bandes { list-style: none; margin: 0; padding: 0; }
+  .bande__lien { display: block; padding-block: clamp(1.25rem, 3vw, 2rem); text-decoration: none; color: var(--texte-doux); transition: color .6s var(--courbe); }
+  .bande:global(.est-ouverte) .bande__lien, .bande__lien:focus-visible, :global(.sans-js) .bande__lien { color: var(--texte); }
+  .bande__haut { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem; }
+  .bande__nom { font-size: clamp(2.6rem, 1.2rem + 5.4vw, 7rem); line-height: .95; letter-spacing: -.03em; font-variation-settings: "SOFT" 100, "opsz" 144; transition: transform .7s var(--courbe); }
+  .bande:global(.est-ouverte) .bande__nom { transform: translateX(.6rem); }
+  .bande__prix { font-size: 1.05rem; font-weight: 600; white-space: nowrap; }
+  .bande__corps { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .8s var(--courbe); }
+  .bande:global(.est-ouverte) .bande__corps, .bande__lien:focus-visible .bande__corps, :global(.sans-js) .bande__corps { grid-template-rows: 1fr; }
+  .bande__interieur { overflow: hidden; display: flex; align-items: center; gap: clamp(1.25rem, 4vw, 3rem); }
+  .bande__photo { width: clamp(8rem, 22vw, 18rem); aspect-ratio: 4 / 3; object-fit: cover; margin-top: 1.25rem; opacity: 0; transform: scale(1.06); transition: opacity .8s var(--courbe), transform 1.2s var(--courbe); }
+  .bande:global(.est-ouverte) .bande__photo, :global(.sans-js) .bande__photo { opacity: 1; transform: none; }
+  .bande__texte { display: grid; gap: .6rem; margin-top: 1.25rem; max-width: 40ch; }
+  .bande__accroche { font-size: 1.2rem; }
+  .bande__praticien { display: inline-flex; align-items: center; gap: .55rem; font-family: var(--titre); font-style: italic; color: var(--accent); font-size: 1.15rem; }
+  .bande__fleche { display: inline-flex; align-items: center; gap: .5rem; justify-self: start; font-weight: 600; padding-block: .4rem; background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat; }
+  .bande__fleche :global(.icone) { transition: transform .5s var(--courbe); }
+  .bande__lien:hover .bande__fleche :global(.icone) { transform: translateX(4px); }
+  .bande__lien:hover { color: var(--texte); }
+  @media (max-width: 560px) {
+    .bande__interieur { flex-direction: column; align-items: flex-start; gap: 0; }
+    .bande__photo { width: 100%; aspect-ratio: 16 / 9; }
+  }
+</style>

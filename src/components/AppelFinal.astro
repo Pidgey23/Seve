@@ -1,0 +1,50 @@
+---
+import cabinet from '../data/cabinet.json';
+import AvisCourt from './AvisCourt.astro';
+import { lienRdv } from '../lib/contenu';
+
+interface Props {
+  soin?: string;
+  praticien?: string;
+  libelle?: string;
+  rangAvis?: number;
+}
+const { soin, praticien, libelle = 'Prendre rendez-vous', rangAvis = 0 } = Astro.props;
+---
+<section class="appel" aria-labelledby="titre-appel" data-pagefind-ignore>
+  <div class="conteneur">
+    <div class="appel__panneau">
+      <div data-reveal>
+        <h2 class="appel__titre" id="titre-appel"><slot name="titre">Prendre rendez-vous, <em>en deux minutes.</em></slot></h2>
+        <div class="appel__actions">
+          <a class="btn btn--clair" href={lienRdv({ soin, praticien })}>{libelle}</a>
+          <p class="appel__tel">
+            ou appelez le secrétariat au
+            <a class="tel-lien" href={`tel:${cabinet.telephoneLien}`}>{cabinet.telephone}</a>
+            <span class="tel-texte">{cabinet.telephone}</span>
+          </p>
+        </div>
+      </div>
+      <div class="appel__avis" data-reveal>
+        <AvisCourt soin={soin} rang={rangAvis} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .appel { padding-block: clamp(4rem, 9vw, 7rem); }
+  .appel__panneau { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 3rem 5rem; align-items: end; padding: clamp(2.5rem, 6vw, 5rem); border-radius: var(--rayon-image); background: var(--vert-profond); color: var(--sable); }
+  .appel__titre { font-size: clamp(2.4rem, 1.3rem + 3.8vw, 5.2rem); line-height: .98; max-width: 13ch; margin-bottom: 2rem; }
+  .appel__titre :global(em) { color: var(--terracotta-clair); }
+  .appel__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; }
+  .appel__tel { margin: 0; color: rgb(246 242 234 / .82); }
+  .appel__tel a, .appel__tel .tel-texte { color: var(--sable); font-weight: 600; }
+  .appel__avis :global(.avis-court p) { color: var(--sable); }
+  .appel__avis :global(.avis-court figcaption) { color: var(--sable); }
+  .appel__avis { --avis-doux: rgb(246 242 234 / .85); }
+  .appel :global(.btn--clair:focus-visible), .appel a:focus-visible { outline-color: var(--terracotta-clair); }
+  @media (max-width: 860px) {
+    .appel__panneau { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

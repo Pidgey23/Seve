@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Onglets from '../../components/Onglets.astro';
+import ListeArticles from '../../components/ListeArticles.astro';
+import AppelFinal from '../../components/AppelFinal.astro';
+import { articlesTries, soinsTries } from '../../lib/contenu';
+import { photosCabinet } from '../../lib/photos';
+
+const articles = await articlesTries();
+const soins = await soinsTries();
+const options = [
+  { valeur: 'tous', texte: 'Tous' },
+  ...soins.filter((s) => articles.some((a) => a.data.soin.id === s.id)).map((s) => ({ valeur: s.id, texte: s.data.nom })),
+];
+---
+<BaseLayout
+  photoEntete={photosCabinet.conseilsFenetre}
+  titre="Conseils"
+  description="Conseils simples des praticiens du cabinet Sève à Namur : dos, sommeil, alimentation, stress et sport."
+>
+  <FilAriane etapes={[{ libelle: 'Conseils' }]} />
+  <PageEntete photo={photosCabinet.conseilsFenetre} position="center 35%" intro="Dos, sommeil, alimentation, stress : des gestes simples, écrits par l'équipe. Ils ne remplacent pas une consultation.">Des conseils simples, <em>entre deux séances.</em></PageEntete>
+  <section class="conteneur section" aria-label="Liste des conseils">
+    <Onglets libelle="Filtrer les conseils par soin" options={options} />
+    <ListeArticles articles={articles} niveauTitre="h2" />
+  </section>
+  <AppelFinal rangAvis={1} />
+</BaseLayout>

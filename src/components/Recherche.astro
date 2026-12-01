@@ -1,0 +1,48 @@
+---
+import Icone from './Icone.astro';
+---
+<button class="btn-icone recherche__bouton" type="button" aria-haspopup="dialog" data-recherche-ouvrir>
+  <Icone nom="loupe" /><span class="visuellement-cache">Rechercher sur le site</span>
+</button>
+
+<dialog class="recherche" aria-labelledby="recherche-titre" data-recherche>
+  <div class="recherche__contenu conteneur">
+    <div class="recherche__haut">
+      <h2 class="recherche__titre" id="recherche-titre">Rechercher <em>sur le site.</em></h2>
+      <button class="recherche__fermer" type="button" data-recherche-fermer><Icone nom="fermer" />Fermer</button>
+    </div>
+    <form class="recherche__formulaire" role="search" data-recherche-formulaire>
+      <label class="visuellement-cache" for="recherche-champ">Mots à rechercher</label>
+      <input class="recherche__champ" id="recherche-champ" type="search" autocomplete="off" spellcheck="false" placeholder="Mal de dos, sommeil, tarif…" data-recherche-champ />
+    </form>
+    <p class="recherche__statut" role="status" data-recherche-statut></p>
+    <ol class="recherche__resultats" data-recherche-resultats></ol>
+  </div>
+</dialog>
+
+<script>
+  import { initRecherche } from '../scripts/recherche.js';
+  initRecherche();
+</script>
+
+<style>
+  .recherche { width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0; border: 0; background: var(--fond); color: var(--texte); }
+  .recherche::backdrop { background: transparent; }
+  .recherche[open] { animation: recherche-entree .45s var(--courbe); }
+  @keyframes recherche-entree { from { opacity: 0; transform: translateY(-1rem); } }
+  .recherche__contenu { max-width: 56rem; padding-top: 1.25rem; padding-bottom: 4rem; }
+  .recherche__haut { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--hauteur-entete); }
+  .recherche__titre { font-size: clamp(1.8rem, 1.3rem + 1.8vw, 2.8rem); }
+  .recherche__fermer { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; border: 0; background: transparent; color: inherit; font: 600 1rem var(--corps); cursor: pointer; }
+  .recherche__formulaire { margin-top: 1.5rem; }
+  .recherche__champ { width: 100%; padding: .4rem 0 .6rem; border: 0; border-bottom: 2px solid var(--accent-deco); border-radius: 0; background: transparent; color: var(--texte); font-family: var(--titre); font-size: clamp(1.8rem, 1.2rem + 2.6vw, 3.4rem); font-variation-settings: "SOFT" 100; }
+  .recherche__champ::placeholder { color: var(--texte-doux); font-style: italic; font-weight: 300; }
+  .recherche__champ:focus-visible { outline: none; border-bottom-color: var(--texte); }
+  .recherche__statut { margin: 1.25rem 0 1.5rem; color: var(--texte-doux); min-height: 1.6em; }
+  .recherche__resultats { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+  .recherche__resultats :global(a) { display: grid; gap: .35rem; text-decoration: none; }
+  .recherche__resultats :global(.resultat__titre) { font-family: var(--titre); font-size: clamp(1.4rem, 1.15rem + .8vw, 1.9rem); line-height: 1.15; font-variation-settings: "SOFT" 100; background: linear-gradient(var(--marque), var(--marque)) 0 100% / 0 2px no-repeat; transition: background-size .5s var(--courbe); justify-self: start; }
+  .recherche__resultats :global(a:hover .resultat__titre), .recherche__resultats :global(a:focus-visible .resultat__titre) { background-size: 100% 2px; color: var(--marque); }
+  .recherche__resultats :global(.resultat__extrait) { color: var(--texte-doux); max-width: 64ch; }
+  .recherche__resultats :global(mark) { background: transparent; color: var(--accent); font-weight: 700; }
+</style>

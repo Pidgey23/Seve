@@ -1,0 +1,21 @@
+---
+import { getEntry, render } from 'astro:content';
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import { articlesTries, type Article } from '../../lib/contenu';
+
+export async function getStaticPaths() {
+  const articles = await articlesTries();
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+interface Props {
+  article: Article;
+}
+const { article } = Astro.props;
+const { Content } = await render(article);
+const auteur = await getEntry(article.data.auteur);
+const soin = await getEntry(article.data.soin);
+---
+<ArticleLayout article={article} auteur={auteur!} soin={soin!}>
+  <Content />
+</ArticleLayout>

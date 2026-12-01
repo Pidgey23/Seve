@@ -1,0 +1,30 @@
+---
+interface Props {
+  etapes: { libelle: string; chemin?: string }[];
+}
+const { etapes } = Astro.props;
+const base = import.meta.env.BASE_URL;
+const tout = [{ libelle: 'Accueil', chemin: '' }, ...etapes];
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: tout.map((etape, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: etape.libelle,
+    ...(etape.chemin !== undefined ? { item: new URL(base + etape.chemin, Astro.site).href } : {}),
+  })),
+};
+---
+<nav class="fil-ariane conteneur" aria-label="Fil d'Ariane" data-pagefind-ignore>
+  <ol>
+    {tout.map((etape, i) => (
+      <li>
+        {i < tout.length - 1 && etape.chemin !== undefined
+          ? <a href={base + etape.chemin}>{etape.libelle}</a>
+          : <span aria-current="page">{etape.libelle}</span>}
+      </li>
+    ))}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

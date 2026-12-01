@@ -1,0 +1,39 @@
+---
+import cabinet from '../data/cabinet.json';
+import { praticiensTries } from '../lib/contenu';
+
+const praticiens = await praticiensTries();
+const url = new URL(import.meta.env.BASE_URL, Astro.site).href;
+const donnees = {
+  '@context': 'https://schema.org',
+  '@type': 'MedicalClinic',
+  name: 'Sève',
+  description: 'Cabinet pluridisciplinaire à Namur : ostéopathie, kinésithérapie, diététique et sophrologie. Projet démo, cabinet fictif.',
+  url,
+  telephone: cabinet.telephoneLien,
+  email: cabinet.email,
+  image: new URL('favicon.svg', url).href,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: cabinet.adresse.rue,
+    postalCode: cabinet.adresse.codePostal,
+    addressLocality: cabinet.adresse.ville,
+    addressCountry: 'BE',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: cabinet.adresse.lat, longitude: cabinet.adresse.lng },
+  openingHoursSpecification: [
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '08:30', closes: '18:00' },
+    { '@type': 'OpeningHoursSpecification', dayOfWeek: 'Saturday', opens: '09:00', closes: '12:00' },
+  ],
+  medicalSpecialty: ['Osteopathic', 'PhysicalTherapy', 'DietNutrition'],
+  availableService: ['Ostéopathie', 'Kinésithérapie', 'Diététique', 'Sophrologie'].map((nom) => ({ '@type': 'MedicalTherapy', name: nom })),
+  employee: praticiens.map((p) => ({
+    '@type': 'Person',
+    name: p.data.nom,
+    jobTitle: p.data.metier,
+    url: new URL(`equipe/${p.id}/`, url).href,
+  })),
+  amenityFeature: [{ '@type': 'LocationFeatureSpecification', name: 'Accès de plain-pied pour fauteuil roulant', value: true }],
+};
+---
+<script type="application/ld+json" set:html={JSON.stringify(donnees)} />

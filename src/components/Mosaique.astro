@@ -1,0 +1,36 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Picture } from 'astro:assets';
+
+interface Props {
+  grande: ImageMetadata;
+  petite: ImageMetadata;
+  altGrande?: string;
+  altPetite?: string;
+}
+const { grande, petite, altGrande = '', altPetite = '' } = Astro.props;
+---
+<div class="mosaique">
+  <div class="mosaique__grande" data-reveal>
+    <Picture src={grande} formats={['avif', 'webp']} widths={[480, 720, 960, 1200]} sizes="(max-width: 860px) 92vw, 40vw" alt={altGrande} />
+  </div>
+  <div class="mosaique__petite" data-reveal>
+    <Picture src={petite} formats={['avif', 'webp']} widths={[360, 540, 720]} sizes="(max-width: 860px) 92vw, 22vw" alt={altPetite} />
+  </div>
+  <div class="mosaique__texte"><slot /></div>
+</div>
+
+<style>
+  .mosaique { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 1.5rem; }
+  .mosaique :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: var(--rayon-image); }
+  .mosaique__grande { grid-column: 1 / 6; grid-row: 1 / 3; min-height: 34rem; }
+  .mosaique__petite { grid-column: 6 / 9; grid-row: 1; min-height: 15rem; }
+  .mosaique__texte { grid-column: 6 / 13; grid-row: 2; padding: 1.5rem 0 0 1.5rem; }
+  .mosaique__grande :global(picture), .mosaique__petite :global(picture) { display: block; height: 100%; }
+  @media (max-width: 860px) {
+    .mosaique { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+    .mosaique__grande { grid-column: 1; grid-row: 1; min-height: 16rem; }
+    .mosaique__petite { grid-column: 2; grid-row: 1; min-height: 16rem; }
+    .mosaique__texte { grid-column: 1 / -1; grid-row: 2; padding: 1.5rem 0 0; }
+  }
+</style>

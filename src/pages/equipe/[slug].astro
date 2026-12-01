@@ -1,0 +1,111 @@
+---
+import { getEntry, render } from 'astro:content';
+import { Picture } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import ListeArticles from '../../components/ListeArticles.astro';
+import AppelFinal from '../../components/AppelFinal.astro';
+import Icone from '../../components/Icone.astro';
+import {
+  articlesTries,
+  couleurPraticien,
+  formaterPrix,
+  joursEnPhrase,
+  joursPresence,
+  lien,
+  lienRdv,
+  praticiensTries,
+  type Praticien,
+} from '../../lib/contenu';
+
+export async function getStaticPaths() {
+  const praticiens = await praticiensTries();
+  return praticiens.map((praticien) => ({ params: { slug: praticien.id }, props: { praticien } }));
+}
+
+interface Props {
+  praticien: Praticien;
+}
+const { praticien } = Astro.props;
+const p = praticien.data;
+const { Content } = await render(praticien);
+const soin = await getEntry(p.soin);
+const articles = (await articlesTries()).filter((a) => a.data.auteur.id === praticien.id);
+const jours = joursPresence(praticien.id);
+const metierCourt = p.metier.split(',')[0].toLowerCase();
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Person',
+  name: p.nom,
+  jobTitle: p.metier,
+  knowsLanguage: p.langues,
+  worksFor: { '@type': 'MedicalClinic', name: 'Sève', url: new URL(lien(), Astro.site).href },
+};
+---
+<BaseLayout
+  titre={`${p.nom}, ${metierCourt} à Namur`}
+  description={`${p.nom}, ${metierCourt} au cabinet Sève à Namur. Spécialités : ${p.specialites.join(', ')}. Au cabinet le ${joursEnPhrase(jours)}.`}
+>
+  <FilAriane etapes={[{ libelle: 'Équipe', chemin: 'equipe/' }, { libelle: p.nom }]} />
+  <article class="conteneur fiche">
+    <div class="fiche__photo" data-reveal>
+      <Picture
+        class="photo-arrondie"
+        src={p.photo}
+        formats={['avif', 'webp']}
+        widths={[480, 720, 960, 1200]}
+        sizes="(max-width: 860px) 92vw, 42vw"
+        alt={p.alt}
+        loading="eager"
+      />
+    </div>
+    <div class="fiche__texte">
+      <h1 class="fiche__nom" data-reveal>{p.nom}, <em>{metierCourt}.</em></h1>
+      <p class="metier fiche__metier" data-reveal><span class="pastille-couleur" style={`--c:${couleurPraticien(praticien)}`}></span>{soin?.data.nom}{p.conventionne ? ', conventionné' : ''}</p>
+      <blockquote class="fiche__phrase" data-reveal><p>« {p.phrase} »</p></blockquote>
+      <dl class="fiche__infos" data-reveal>
+        <dt>Spécialités</dt> <dd>{p.specialites.join(', ')}</dd>
+        <dt>Langues</dt> <dd>{p.langues.join(', ')}</dd>
+        <dt>Au cabinet</dt> <dd>le {joursEnPhrase(jours)}</dd>
+        <dt>Séance</dt> <dd>{p.duree} minutes, {formaterPrix(p.tarif)}</dd>
+      </dl>
+      <div class="fiche__actions" data-reveal>
+        <a class="btn" href={lienRdv({ praticien: praticien.id })}>Prendre rendez-vous avec {p.prenom}</a>
+        {soin && <a class="lien-fleche" href={lien(`soins/${soin.id}/`)}>Découvrir le soin<Icone nom="fleche" /></a>}
+      </div>
+    </div>
+  </article>
+
+  <section class="section conteneur" aria-labelledby="titre-parcours">
+    <h2 class="section__titre" id="titre-parcours" data-reveal>Son <em>parcours.</em></h2>
+    <div class="prose" data-reveal><Content /></div>
+  </section>
+
+  {articles.length > 0 && (
+    <section class="section conteneur" aria-labelledby="titre-conseils">
+      <h2 class="section__titre" id="titre-conseils" data-reveal>Ses <em>conseils.</em></h2>
+      <ListeArticles articles={articles} />
+    </section>
+  )}
+
+  <AppelFinal praticien={praticien.id} soin={p.soin.id} libelle={`Prendre rendez-vous avec ${p.prenom}`} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</BaseLayout>
+
+<style>
+  .fiche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: clamp(2rem, 6vw, 6rem); align-items: center; padding-top: clamp(2rem, 5vw, 3.5rem); }
+  .fiche__photo { aspect-ratio: 4 / 5; max-height: 82vh; overflow: hidden; }
+  .fiche__photo :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .fiche__nom { font-size: clamp(2.8rem, 1.3rem + 5vw, 6.5rem); line-height: .95; font-variation-settings: "SOFT" 100, "opsz" 144; margin-bottom: 1rem; }
+  .fiche__metier { font-size: clamp(1.3rem, 1rem + .9vw, 1.8rem); }
+  .fiche__phrase { margin: 1.75rem 0; }
+  .fiche__phrase p { margin: 0; font-size: 1.25rem; max-width: 40ch; }
+  .fiche__infos { display: grid; grid-template-columns: max-content 1fr; gap: .4rem 1.5rem; margin: 0 0 2rem; }
+  .fiche__infos dt { color: var(--texte-doux); }
+  .fiche__infos dd { margin: 0; }
+  .fiche__actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.75rem; }
+  @media (max-width: 860px) {
+    .fiche { grid-template-columns: minmax(0, 1fr); }
+    .fiche__photo { aspect-ratio: 4 / 4.2; }
+  }
+</style>

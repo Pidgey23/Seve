@@ -1,0 +1,67 @@
+:root {
+  --sable: #F6F2EA;
+  --sauge-pale: #E6EDE6;
+  --encre: #1F2A24;
+  --nuit: #141B17;
+  --nuit-2: #1C2620;
+  --sauge: #4A6B57;
+  --terracotta: #B9654A;
+  --terracotta-texte: #9C5039;
+  --terracotta-clair: #F2B9A3;
+  --brique: #A33A2C;
+  --creme: #FBF8F3;
+  --rose-poudre: #F4E7E0;
+  --vert-profond: #2F4A3C;
+
+  --fond: var(--creme);
+  --fond-2: var(--rose-poudre);
+  --fond-3: var(--sauge-pale);
+  --texte: var(--encre);
+  --texte-doux: #4E5A53;
+  --marque: var(--sauge);
+  --accent-deco: var(--terracotta);
+  --accent: var(--terracotta-texte);
+  --urgence: var(--brique);
+  --btn-fond: var(--encre);
+  --btn-texte: var(--sable);
+  --voile-entete: rgb(251 248 243 / .86);
+
+  --osteo: #4A6B57;
+  --kine: #3F6680;
+  --diet: #8A6A1F;
+  --sophro: #7A5C86;
+
+
+  --titre: 'Fraunces Variable', Georgia, serif;
+  --corps: 'Atkinson Hyperlegible Next Variable', system-ui, sans-serif;
+  --echelle: 1;
+  --interligne: 1.6;
+  --espacement-lettres: normal;
+  --espacement-mots: normal;
+
+  --courbe: cubic-bezier(0.22, 1, 0.36, 1);
+  --gouttiere: clamp(1rem, 4vw, 3.5rem);
+  --largeur-texte: 68ch;
+  --largeur-max: 90rem;
+  --hauteur-entete: 5rem;
+  --rayon: 1.25rem;
+  --rayon-image: 1.75rem;
+  --ombre-douce: 0 14px 40px rgb(31 42 36 / .12);
+
+  color-scheme: light;
+}
+
+
+@media (prefers-contrast: more) {
+  :root {
+    --texte-doux: var(--texte);
+  }
+}
+
+[data-taille="grand"] { --echelle: 1.15; }
+[data-taille="tres-grand"] { --echelle: 1.3; }
+[data-espacement="large"] {
+  --interligne: 1.9;
+  --espacement-lettres: .05em;
+  --espacement-mots: .14em;
+}

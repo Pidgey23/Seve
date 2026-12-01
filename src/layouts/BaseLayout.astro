@@ -1,0 +1,66 @@
+---
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/layout.css';
+import '../styles/components.css';
+import SEO from '../components/SEO.astro';
+import Polices from '../components/Polices.astro';
+import Icones from '../components/Icones.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ActionsFlottantes from '../components/ActionsFlottantes.astro';
+import { verifierReferences } from '../lib/contenu';
+import type { ImageMetadata } from 'astro';
+import { getImage } from 'astro:assets';
+
+await verifierReferences();
+
+interface Props {
+  titre: string;
+  description: string;
+  surHero?: boolean;
+  indexer?: boolean;
+  photoEntete?: ImageMetadata;
+}
+const { titre, description, surHero = false, indexer = true, photoEntete } = Astro.props;
+const preImage = photoEntete ? await getImage({ src: photoEntete, widths: [640, 960, 1280, 1600, 2000], format: 'avif' }) : null;
+const base = import.meta.env.BASE_URL;
+---
+<!doctype html>
+<html lang="fr" class="sans-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      document.documentElement.classList.remove('sans-js');
+      try {
+        localStorage.removeItem('seve-theme');
+        var reglages = JSON.parse(localStorage.getItem('seve-reglages') || '{}');
+        if (reglages.taille === 'grand' || reglages.taille === 'tres-grand') document.documentElement.dataset.taille = reglages.taille;
+        if (reglages.espacement === 'large') document.documentElement.dataset.espacement = 'large';
+        if (reglages.mouvement === 'reduit') document.documentElement.dataset.mouvement = 'reduit';
+      } catch (e) {}
+    </script>
+    {preImage && <link rel="preload" as="image" type="image/avif" imagesrcset={preImage.srcSet.attribute} imagesizes="(max-width: 1440px) 94vw, 1360px" fetchpriority="high" />}
+    <Polices />
+    <SEO titre={titre} description={description} />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <link rel="sitemap" href={`${base}sitemap-index.xml`} />
+    <link rel="alternate" type="application/rss+xml" title="Sève, conseils santé" href={`${base}rss.xml`} />
+    <meta name="theme-color" content="#FBF8F3" />
+  </head>
+  <body>
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+    <Icones />
+    <Header surHero={surHero} />
+    <main id="contenu" tabindex="-1" data-pagefind-body={indexer ? '' : undefined}>
+      <slot />
+    </main>
+    <Footer />
+    <ActionsFlottantes />
+    <script>
+      import { initReveal } from '../scripts/reveal.js';
+      initReveal();
+    </script>
+  </body>
+</html>

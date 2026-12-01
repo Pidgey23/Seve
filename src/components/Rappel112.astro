@@ -1,0 +1,10 @@
+---
+interface Props {
+  class?: string;
+}
+const { class: classe } = Astro.props;
+---
+<p class:list={['rappel-112', classe]}>
+  <span class="rappel-112__point" aria-hidden="true"></span>
+  <span>En cas d'urgence, appelez le <strong>112</strong>.</span>
+</p>

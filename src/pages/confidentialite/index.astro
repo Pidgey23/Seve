@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import cabinet from '../../data/cabinet.json';
+---
+<BaseLayout titre="Confidentialité" description="Politique de confidentialité du cabinet Sève : données collectées, durée de conservation, vos droits, aucun cookie de suivi.">
+  <FilAriane etapes={[{ libelle: 'Confidentialité' }]} />
+  <PageEntete intro="Ce que nous collectons, pourquoi, et combien de temps nous le gardons.">Vos données, <em>le strict minimum.</em></PageEntete>
+  <div class="conteneur prose page-legale">
+    <h2>Ce que nous collectons</h2>
+    <p>Uniquement ce que vous saisissez dans nos formulaires :</p>
+    <ul>
+      <li>demande de rendez-vous : nom, téléphone, e-mail, soin et créneau souhaités, première consultation ou non, message facultatif ;</li>
+      <li>demande de rappel : nom, téléphone et soin ;</li>
+      <li>message : nom, e-mail et votre message.</li>
+    </ul>
+    <p>Nous vous demandons de ne pas indiquer d'informations médicales détaillées dans ces formulaires. Elles seront abordées pendant la consultation.</p>
+
+    <h2>Pourquoi</h2>
+    <p>Pour vous rappeler, vous répondre et confirmer votre rendez-vous, avec votre accord, que vous donnez en cochant la case prévue. Ces données ne servent à rien d'autre : ni publicité, ni revente.</p>
+
+    <h2>Qui les reçoit</h2>
+    <p>Le secrétariat du cabinet et le praticien concerné. Les formulaires passent par le service Formspree, qui les transmet par e-mail au secrétariat. Sur ce site de démonstration, aucun formulaire n'est relié : rien n'est envoyé.</p>
+
+    <h2>Combien de temps</h2>
+    <p>Les demandes sont supprimées de la messagerie du secrétariat au plus tard 12 mois après leur réception. Votre dossier de soins, lui, suit les règles propres aux professions de santé.</p>
+
+    <h2>Cookies et préférences</h2>
+    <p>Ce site n'utilise <strong>aucun cookie de suivi</strong> ni outil de mesure d'audience. C'est pour cela qu'il n'affiche pas de bandeau cookies.</p>
+    <p>Vos préférences de lecture (taille et espacement du texte, animations) sont gardées dans votre navigateur, sur votre appareil. Elles ne nous sont jamais envoyées.</p>
+    <p>Le plan d'accès, s'il est affiché, charge des images depuis OpenStreetMap. Il ne s'affiche que si vous le demandez.</p>
+
+    <h2>Vos droits</h2>
+    <p>Vous pouvez demander à consulter, corriger ou supprimer vos données en écrivant à {cabinet.email}. Si vous estimez que vos droits ne sont pas respectés, vous pouvez vous adresser à l'Autorité de protection des données (APD), à Bruxelles.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-legale { padding-bottom: clamp(4rem, 10vw, 8rem); }
+  .page-legale h2:first-child { margin-top: 0; }
+</style>

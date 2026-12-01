@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import cabinet from '../../data/cabinet.json';
+---
+<BaseLayout titre="Mentions légales" description="Mentions légales du site du cabinet Sève à Namur. Projet de démonstration : le cabinet et ses praticiens sont fictifs.">
+  <FilAriane etapes={[{ libelle: 'Mentions légales' }]} />
+  <PageEntete intro="Projet de démonstration : le cabinet Sève et ses praticiens sont fictifs.">Mentions légales, <em>en clair.</em></PageEntete>
+  <div class="conteneur prose page-legale">
+    <h2>Projet de démonstration</h2>
+    <p>Ce site est un projet de portfolio. Le cabinet Sève, ses praticiens, ses avis, son adresse exacte et ses numéros sont inventés. Aucun rendez-vous ni aucun message n'est réellement transmis.</p>
+
+    <h2>Éditeur du site</h2>
+    <p>Sève, cabinet pluridisciplinaire (fictif)<br />{cabinet.adresse.rue}, {cabinet.adresse.codePostal} {cabinet.adresse.ville}, Belgique<br />Numéro d'entreprise (BCE) : 0000.000.000 (fictif)<br />Téléphone : {cabinet.telephone} (n'appelle personne)</p>
+    <p>Chaque praticien exerce en tant qu'indépendant et reste responsable des soins qu'il prodigue.</p>
+
+    <h2>Conception et réalisation</h2>
+    <p>Site conçu et développé par Pidgey23, dans le cadre d'un portfolio de sites vitrines.</p>
+
+    <h2>Hébergement</h2>
+    <p>GitHub Pages, service de GitHub, Inc., 88 Colin P. Kelly Jr. Street, San Francisco, CA 94107, États-Unis.</p>
+
+    <h2>Crédits</h2>
+    <ul>
+      <li>Photos : Unsplash (Clay Banks, Yuvraj Singh, Vicky Hladynets, Nolan Manning, Phước Sang, Toa Heftiba, yury kirillov, Huang Lin, Stacey Koenitz, Evan Marvell, Terrillo Walls, Augustine Wong, Daiga Ellaby), sous licence Unsplash. Les personnes photographiées ne sont pas les praticiens.</li>
+      <li>Polices : Fraunces et Atkinson Hyperlegible Next, sous licence SIL Open Font License.</li>
+      <li>Icônes : Lucide, sous licence ISC.</li>
+      <li>Plan : données © contributeurs OpenStreetMap.</li>
+    </ul>
+
+    <h2>Contenu médical</h2>
+    <p>Les informations de ce site sont générales. Elles ne remplacent pas une consultation et ne constituent pas un avis médical. En cas d'urgence, appelez le 112.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-legale { padding-bottom: clamp(4rem, 10vw, 8rem); }
+  .page-legale h2:first-child { margin-top: 0; }
+</style>

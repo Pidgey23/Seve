@@ -1,0 +1,84 @@
+---
+import orientation from '../data/orientation.json';
+import Icone from './Icone.astro';
+import Feuille from './Feuille.astro';
+import { lien, soinsTries } from '../lib/contenu';
+
+const soins = await soinsTries();
+const nomsSoins = Object.fromEntries(soins.map((s) => [s.id, s.data.nom]));
+const donnees = {
+  reponses: orientation.reponses,
+  noms: nomsSoins,
+  base: import.meta.env.BASE_URL,
+};
+---
+<section class="orientation section bande-rose" id="quel-soin" aria-labelledby="titre-orientation"><div class="conteneur">
+  <Feuille />
+  <h2 class="section__titre" id="titre-orientation" data-reveal>Quel soin <em>pour moi ?</em></h2>
+
+  <ul class="orientation__repli" data-orientation-repli>
+    {orientation.situations.map((s) => (
+      <li><a href={lien(`soins/${s.lien}/`)}>J'ai {s.texte}<Icone nom="fleche" /></a></li>
+    ))}
+  </ul>
+
+  <form class="orientation__phrase" data-orientation hidden>
+    <p class="orientation__texte">
+      J'ai
+      <label class="visuellement-cache" for="orientation-situation">Ce qui vous amène</label>
+      <select id="orientation-situation" name="situation" class="trou">
+        {orientation.situations.map((s) => <option value={s.valeur}>{s.texte}</option>)}
+      </select>
+      depuis
+      <label class="visuellement-cache" for="orientation-duree">Depuis combien de temps</label>
+      <select id="orientation-duree" name="duree" class="trou">
+        {orientation.durees.map((d) => <option value={d.valeur}>{d.texte}</option>)}
+      </select>,
+      et j'aimerais
+      <label class="visuellement-cache" for="orientation-objectif">Ce que vous aimeriez</label>
+      <select id="orientation-objectif" name="objectif" class="trou">
+        {orientation.objectifs.map((o) => <option value={o.valeur}>{o.texte}</option>)}
+      </select>.
+    </p>
+    <div class="orientation__reponse" data-orientation-reponse></div>
+    <p class="orientation__prudence">En cas de douleur intense ou inhabituelle, consultez d'abord votre médecin. En cas d'urgence, appelez le 112.</p>
+  </form>
+  <script type="application/json" data-orientation-donnees set:html={JSON.stringify(donnees)} />
+  </div>
+</section>
+
+<script>
+  import { initOrientation } from '../scripts/orientation.js';
+  initOrientation();
+</script>
+
+<style>
+  .orientation__repli { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+  .orientation__repli[hidden] { display: none; }
+  .orientation__repli a { display: inline-flex; align-items: center; gap: .6rem; padding-block: .3rem; font-family: var(--titre); font-size: clamp(1.5rem, 1.1rem + 1.4vw, 2.4rem); text-decoration: none; font-variation-settings: "SOFT" 100; }
+  .orientation__repli a:hover { color: var(--marque); }
+  .orientation__phrase[hidden] { display: none; }
+  .orientation__texte { margin: 0; max-width: 30ch; font-family: var(--titre); font-weight: 400; font-variation-settings: "SOFT" 100, "opsz" 96; font-size: clamp(1.9rem, 1.1rem + 3vw, 4rem); line-height: 1.3; letter-spacing: -.015em; }
+  .trou {
+    appearance: none;
+    max-width: 100%;
+    margin: 0 .1em;
+    padding: 0 1.1em 0 .1em;
+    border: 0;
+    border-bottom: 2px solid var(--accent-deco);
+    border-radius: 0;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23B9654A' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right .1em center / .7em;
+    color: var(--accent);
+    font: inherit;
+    font-style: italic;
+    font-weight: 300;
+    line-height: 1.15;
+    cursor: pointer;
+  }
+  .trou:hover { color: var(--texte); }
+  .trou option { font-family: var(--corps); font-style: normal; font-size: 1rem; color: var(--encre); background: var(--creme); }
+  .orientation__reponse { margin-top: clamp(2rem, 5vw, 3rem); max-width: 46rem; min-height: 6rem; }
+  .orientation__reponse :global(p) { margin: 0 0 1.25rem; font-size: clamp(1.15rem, 1rem + .4vw, 1.35rem); }
+  .orientation__reponse :global(.orientation__actions) { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; align-items: center; }
+  .orientation__prudence { margin: 2rem 0 0; font-size: 1rem; color: var(--texte-doux); max-width: 52ch; }
+</style>

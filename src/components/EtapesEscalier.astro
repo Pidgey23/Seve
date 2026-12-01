@@ -1,0 +1,39 @@
+---
+interface Props {
+  etapes: { titre: string; texte: string }[];
+  compact?: boolean;
+}
+const { etapes, compact = false } = Astro.props;
+---
+<ol class:list={['escalier', { 'escalier--compact': compact }]} data-escalier>
+  {etapes.map((etape, i) => (
+    <li class="escalier__marche" style={`--i:${i}`} data-marche>
+      <h3 class="escalier__titre">{etape.titre}</h3>
+      <p class="escalier__texte">{etape.texte}</p>
+    </li>
+  ))}
+</ol>
+
+<script>
+  import { initEscalier } from '../scripts/escalier.js';
+  initEscalier();
+</script>
+
+<style>
+  .escalier { list-style: none; margin: 0; padding: 0; display: grid; gap: clamp(2.5rem, 6vw, 4.5rem); }
+  .escalier__marche { margin-left: calc(var(--i) * clamp(1.5rem, 9vw, 9rem)); max-width: 34rem; color: var(--texte-doux); transform: translateY(1rem); transition: transform .9s var(--courbe), color .9s var(--courbe); }
+  .escalier__marche:global(.allumee), :global(.sans-js) .escalier__marche { color: var(--texte); transform: none; }
+  .escalier__titre { font-size: clamp(2rem, 1.3rem + 2.6vw, 3.6rem); line-height: 1; margin-bottom: .6rem; }
+  .escalier__marche:global(.allumee) .escalier__titre { font-style: italic; color: var(--accent); }
+  .escalier__texte { margin: 0; font-size: 1.15rem; max-width: 42ch; }
+  .escalier--compact { gap: 1.75rem; }
+  .escalier--compact .escalier__marche { margin-left: calc(var(--i) * clamp(1rem, 2.5vw, 2.5rem)); }
+  .escalier--compact .escalier__titre { font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem); margin-bottom: .35rem; }
+  .escalier--compact .escalier__texte { font-size: 1.05rem; }
+  @media (max-width: 560px) {
+    .escalier__marche { margin-left: calc(var(--i) * 1.25rem); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .escalier__marche { transform: none; color: var(--texte); }
+  }
+</style>

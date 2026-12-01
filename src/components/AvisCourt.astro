@@ -1,0 +1,26 @@
+---
+import { getCollection } from 'astro:content';
+
+interface Props {
+  soin?: string;
+  rang?: number;
+}
+const { soin, rang = 0 } = Astro.props;
+const tous = (await getCollection('avis')).sort((a, b) => a.data.ordre - b.data.ordre);
+const candidats = soin ? tous.filter((a) => a.data.soin.id === soin) : tous;
+const avis = candidats.length ? candidats[rang % candidats.length] : undefined;
+---
+{avis && (
+  <figure class="avis-court">
+    <blockquote><p>« {avis.data.texte} »</p></blockquote>
+    <figcaption>{avis.data.auteur} <span>· avis fictif</span></figcaption>
+  </figure>
+)}
+
+<style>
+  .avis-court { margin: 0; max-width: 32rem; }
+  .avis-court blockquote { margin: 0; }
+  .avis-court p { margin: 0; font-family: var(--titre); font-style: italic; font-weight: 300; font-size: clamp(1.25rem, 1.05rem + .6vw, 1.6rem); line-height: 1.3; font-variation-settings: "SOFT" 100; }
+  .avis-court figcaption { margin-top: .75rem; font-size: .95rem; font-weight: 600; }
+  .avis-court figcaption span { font-weight: 400; color: var(--avis-doux, var(--texte-doux)); }
+</style>

@@ -1,0 +1,28 @@
+---
+import { getImage } from 'astro:assets';
+import photoPartage from '../assets/cabinet/hero-veranda.jpg';
+
+interface Props {
+  titre: string;
+  description: string;
+}
+const { titre, description } = Astro.props;
+const canonique = new URL(Astro.url.pathname, Astro.site);
+const image = await getImage({ src: photoPartage, width: 1200, height: 630, fit: 'cover', format: 'jpg' });
+const urlImage = new URL(image.src, Astro.site);
+const titreComplet = titre.includes('Sève') ? titre : `${titre} | Cabinet Sève, Namur`;
+---
+<title>{titreComplet}</title>
+<meta name="description" content={description} />
+<link rel="canonical" href={canonique} />
+<meta property="og:type" content="website" />
+<meta property="og:locale" content="fr_BE" />
+<meta property="og:site_name" content="Sève" />
+<meta property="og:title" content={titreComplet} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={canonique} />
+<meta property="og:image" content={urlImage} />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content="La véranda lumineuse du cabinet Sève, à Namur" />
+<meta name="twitter:card" content="summary_large_image" />

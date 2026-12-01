@@ -1,0 +1,150 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import PastillePraticien from '../../components/PastillePraticien.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Feuille from '../../components/Feuille.astro';
+import Mosaique from '../../components/Mosaique.astro';
+import EtapesEscalier from '../../components/EtapesEscalier.astro';
+import PortraitsEquipe from '../../components/PortraitsEquipe.astro';
+import Accordeon from '../../components/Accordeon.astro';
+import AppelFinal from '../../components/AppelFinal.astro';
+import Icone from '../../components/Icone.astro';
+import { formaterPrix, lien, lienRdv, praticiensDuSoin, soinsTries, type Soin } from '../../lib/contenu';
+import { altSoins, photoSoin, photosCabinet } from '../../lib/photos';
+
+export async function getStaticPaths() {
+  const soins = await soinsTries();
+  return soins.map((soin) => ({ params: { slug: soin.id }, props: { soin } }));
+}
+
+interface Props {
+  soin: Soin;
+}
+const { soin } = Astro.props;
+const { Content } = await render(soin);
+const praticiens = await praticiensDuSoin(soin.id);
+const principal = praticiens[0];
+const nomMinuscule = soin.data.nom.toLowerCase();
+---
+<BaseLayout titre={soin.data.titreSeo} description={soin.data.description} photoEntete={photoSoin(soin.id)}>
+  <FilAriane etapes={[{ libelle: 'Soins', chemin: 'soins/' }, { libelle: soin.data.nom }]} />
+  <PageEntete
+    intro={soin.data.accroche}
+    photo={photoSoin(soin.id)}
+    alt={altSoins[soin.id]}
+    action={{ texte: 'Prendre rendez-vous', href: lienRdv({ soin: soin.id }) }}
+  >
+    {soin.data.nom}{' '}<em>à Namur.</em>
+    {principal && (
+      <PastillePraticien
+        slot="pastille"
+        photo={principal.data.photo}
+        titre={principal.data.nom}
+        detail={`${principal.data.metier.split(',')[0].toLowerCase()}, ${principal.data.duree} min, ${formaterPrix(principal.data.tarif)}`}
+        href={lien(`equipe/${principal.id}/`)}
+      />
+    )}
+  </PageEntete>
+
+  <section class="section conteneur" aria-labelledby="titre-quoi">
+    <div class="colonnes">
+      <div class="colonnes__titre" data-reveal>
+        <Feuille />
+        <h2 class="section__titre" id="titre-quoi">En quelques mots, <em>sans jargon.</em></h2>
+      </div>
+      <div data-reveal>
+        <div class="prose soin-intro"><Content /></div>
+        <aside class="encadre" aria-label="Bon à savoir">
+          <span class="encadre__titre">Bon à savoir</span>
+          <p>{soin.data.bonASavoir}</p>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bande-sauge" aria-labelledby="titre-pour-qui">
+    <div class="conteneur colonnes">
+      <div class="colonnes__titre" data-reveal>
+        <Feuille />
+        <h2 class="section__titre" id="titre-pour-qui">Pour qui, <em>pour quoi.</em></h2>
+      </div>
+      <div class="soin-listes">
+        <div data-reveal>
+          <h3 class="soin-sous-titre">Ce soin peut vous aider pour</h3>
+          <ul class="liste-douce">{soin.data.pourQui.map((ligne) => <li>{ligne}</li>)}</ul>
+        </div>
+        <div data-reveal>
+          <h3 class="soin-sous-titre">Les signes qui doivent vous faire consulter</h3>
+          <ul class="liste-douce">{soin.data.signes.map((ligne) => <li>{ligne}</li>)}</ul>
+          <a class="lien-fleche soin-lien" href={lienRdv({ soin: soin.id })}>Prendre rendez-vous en {nomMinuscule}<Icone nom="fleche" /></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section conteneur" aria-labelledby="titre-seance">
+    <Mosaique grande={photosCabinet.salleAttente} petite={photosCabinet.ombresFeuilles}>
+      <h2 class="section__titre soin-mosaique-titre" id="titre-seance" data-reveal>La première séance, <em>sans surprise.</em></h2>
+      <EtapesEscalier etapes={soin.data.etapes} compact />
+    </Mosaique>
+  </section>
+
+  {praticiens.length > 0 && (
+    <section class="section conteneur" aria-labelledby="titre-qui">
+      <Feuille />
+      <h2 class="section__titre" id="titre-qui" data-reveal>Qui vous <em>reçoit.</em></h2>
+      <PortraitsEquipe praticiens={praticiens} />
+    </section>
+  )}
+
+  <section class="section bande-rose" aria-labelledby="titre-tarif">
+    <div class="conteneur colonnes">
+      <div class="colonnes__titre" data-reveal>
+        <Feuille />
+        <h2 class="section__titre" id="titre-tarif">Durée, tarif <em>et remboursement.</em></h2>
+      </div>
+      <div data-reveal>
+        <dl class="soin-tarif">
+          {principal && (
+            <>
+              <div><dt>Durée</dt> <dd>{principal.data.duree} minutes</dd></div>
+              <div><dt>Tarif</dt> <dd>{formaterPrix(principal.data.tarif)}</dd></div>
+            </>
+          )}
+        </dl>
+        <p class="soin-remboursement">{soin.data.remboursement}</p>
+        <p class="soin-mutuelle">Les conditions changent selon votre mutuelle : renseignez-vous auprès d'elle. <a class="lien-fleche" href={lien('tarifs-remboursements/')}>Tous les tarifs et remboursements<Icone nom="fleche" /></a></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section conteneur" aria-labelledby="titre-faq">
+    <div class="colonnes">
+      <div class="colonnes__titre" data-reveal>
+        <Feuille />
+        <h2 class="section__titre" id="titre-faq">Vos questions, <em>nos réponses.</em></h2>
+      </div>
+      <Accordeon soin={soin.id} />
+    </div>
+  </section>
+
+  <AppelFinal soin={soin.id} libelle={`Prendre rendez-vous en ${nomMinuscule}`} />
+</BaseLayout>
+
+<style>
+  .soin-intro :global(p:first-child) { font-size: 1.25rem; }
+  .soin-intro :global(p:first-child)::first-letter { float: left; font-family: var(--titre); font-size: 4.2em; line-height: .8; padding: .08em .1em 0 0; color: var(--accent); }
+  .soin-listes { display: grid; gap: 3rem; }
+  .soin-sous-titre { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); line-height: 1.15; margin-bottom: 1.25rem; max-width: 22ch; }
+  .soin-listes .liste-douce { font-size: 1.15rem; }
+  .soin-lien { margin-top: 2rem; }
+  .soin-mosaique-titre { font-size: clamp(2.2rem, 1.3rem + 2.8vw, 4.2rem); margin-bottom: 2rem; }
+  .soin-tarif { display: flex; flex-wrap: wrap; gap: 2rem 4rem; margin: 0 0 1.5rem; }
+  .soin-tarif dt { color: var(--texte-doux); margin-bottom: .3rem; }
+  .soin-tarif dd { margin: 0; font-family: var(--titre); font-size: clamp(2rem, 1.4rem + 2vw, 3.2rem); line-height: 1; font-variation-settings: "SOFT" 100, "opsz" 144; }
+  .soin-remboursement { font-size: 1.2rem; max-width: 48ch; }
+  .soin-mutuelle { margin: 1.5rem 0 0; color: var(--texte-doux); max-width: 52ch; }
+  .soin-mutuelle .lien-fleche { color: var(--texte); margin-top: .5rem; }
+</style>

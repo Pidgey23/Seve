@@ -1,0 +1,41 @@
+- id: avis-marc
+  ordre: 1
+  texte: Élise a pris le temps de m'expliquer d'où venait mon mal de dos. Pour la première fois, j'ai compris ce qui se passait.
+  auteur: Marc, 52 ans, Jambes
+  soin: osteopathie
+  fictif: true
+
+- id: avis-camille
+  ordre: 5
+  texte: Une séance très douce pour notre fille de deux mois, dans le calme, avec beaucoup d'explications.
+  auteur: Camille, Salzinnes
+  soin: osteopathie
+  fictif: true
+
+- id: avis-julien
+  ordre: 2
+  texte: Après mon entorse, Thomas m'a donné des exercices simples à faire chez moi. J'ai repris le foot sans appréhension.
+  auteur: Julien, 27 ans, Bouge
+  soin: kinesitherapie
+  fictif: true
+
+- id: avis-monique
+  ordre: 6
+  texte: Le cabinet est de plain-pied, on ne m'a jamais fait attendre debout. Thomas est patient et à l'écoute.
+  auteur: Monique, 74 ans, Namur
+  soin: kinesitherapie
+  fictif: true
+
+- id: avis-sarah
+  ordre: 3
+  texte: Nora ne m'a rien interdit. Trois petits changements, et je n'ai plus de fringales en fin de journée.
+  auteur: Sarah, 38 ans, Erpent
+  soin: dietetique
+  fictif: true
+
+- id: avis-hugo
+  ordre: 4
+  texte: Quatre séances avec Lucie pendant le blocus. Je dors mieux et j'ai abordé mes examens beaucoup plus calmement.
+  auteur: Hugo, étudiant, Namur
+  soin: sophrologie
+  fictif: true

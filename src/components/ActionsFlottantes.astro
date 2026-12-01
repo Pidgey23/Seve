@@ -1,0 +1,74 @@
+---
+import cabinet from '../data/cabinet.json';
+import Icone from './Icone.astro';
+import { lienRdv } from '../lib/contenu';
+
+const surRendezVous = Astro.url.pathname.includes('/rendez-vous/');
+---
+<nav class="actions-rapides" aria-label="Actions rapides">
+{!surRendezVous && (
+  <a class="flottant" href={lienRdv()} data-flottant>Rendez-vous<Icone nom="fleche" /></a>
+)}
+<div class="barre-mobile" data-barre-mobile>
+  <a class="barre-mobile__action tel-lien" href={`tel:${cabinet.telephoneLien}`}><Icone nom="telephone" />Appeler</a>
+  {!surRendezVous && <a class="barre-mobile__action barre-mobile__action--principale" href={lienRdv()}>Rendez-vous</a>}
+</div>
+</nav>
+
+<script>
+  import { initFlottant } from '../scripts/flottant.js';
+  initFlottant();
+</script>
+
+<style>
+  .actions-rapides { display: contents; }
+  .flottant {
+    position: fixed;
+    right: clamp(1rem, 3vw, 2rem);
+    bottom: clamp(1rem, 3vw, 2rem);
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    min-height: 3.5rem;
+    padding: 0 1.6rem;
+    border-radius: 999px;
+    background: var(--btn-fond);
+    color: var(--btn-texte);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 10px 30px rgb(20 27 23 / .18);
+    opacity: 0;
+    transform: translateY(1.5rem);
+    pointer-events: none;
+    visibility: hidden;
+    transition: opacity .6s var(--courbe), transform .6s var(--courbe), visibility 0s linear .6s;
+  }
+  .flottant:global(.est-visible) { opacity: 1; transform: none; pointer-events: auto; visibility: visible; transition-delay: 0s; }
+  .flottant :global(.icone) { transition: transform .5s var(--courbe); }
+  .flottant:hover :global(.icone) { transform: translateX(3px); }
+
+  .barre-mobile { display: none; }
+
+  @media (max-width: 860px) {
+    .flottant { display: none; }
+    .barre-mobile {
+      position: fixed;
+      inset: auto 0 0 0;
+      z-index: 40;
+      display: flex;
+      gap: .5rem;
+      padding: .6rem var(--gouttiere) calc(.6rem + env(safe-area-inset-bottom));
+      background: var(--voile-entete);
+      -webkit-backdrop-filter: blur(14px);
+      backdrop-filter: blur(14px);
+      transform: translateY(110%);
+      visibility: hidden;
+      transition: transform .5s var(--courbe), visibility 0s linear .5s;
+    }
+    .barre-mobile:global(.est-visible) { transform: none; visibility: visible; transition-delay: 0s; }
+    .barre-mobile__action { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; min-height: 3rem; border: 1px solid currentColor; border-radius: 999px; font-weight: 600; text-decoration: none; }
+    .barre-mobile__action--principale { border-color: var(--btn-fond); background: var(--btn-fond); color: var(--btn-texte); }
+    :global(body) { padding-bottom: calc(4.5rem + env(safe-area-inset-bottom)); }
+  }
+</style>

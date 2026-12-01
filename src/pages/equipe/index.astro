@@ -1,0 +1,23 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import PortraitsEquipe from '../../components/PortraitsEquipe.astro';
+import AppelFinal from '../../components/AppelFinal.astro';
+import { praticiensTries } from '../../lib/contenu';
+import { photosCabinet } from '../../lib/photos';
+
+const praticiens = await praticiensTries();
+---
+<BaseLayout
+  photoEntete={photosCabinet.veranda}
+  titre="L'équipe"
+  description="Les quatre praticiens du cabinet Sève à Namur : ostéopathe, kinésithérapeute, diététicienne et sophrologue, et leurs jours de présence."
+>
+  <FilAriane etapes={[{ libelle: 'Équipe' }]} />
+  <PageEntete photo={photosCabinet.veranda} alt="La véranda lumineuse du cabinet, avec ses plantes et sa table" intro="Élise, Thomas, Nora et Lucie partagent la maison, un jardin et un secrétariat. Ils se parlent, et vous orientent l'un vers l'autre quand c'est utile.">Quatre praticiens, <em>une seule adresse.</em></PageEntete>
+  <section class="conteneur section" aria-label="Les praticiens">
+    <PortraitsEquipe praticiens={praticiens} niveauTitre="h2" />
+  </section>
+  <AppelFinal rangAvis={3} />
+</BaseLayout>

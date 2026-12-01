@@ -1,0 +1,85 @@
+---
+import { Picture } from 'astro:assets';
+import BaseLayout from './BaseLayout.astro';
+import FilAriane from '../components/FilAriane.astro';
+import AppelFinal from '../components/AppelFinal.astro';
+import { altSoins, photoSoin } from '../lib/photos';
+import { couleurPraticien, formaterDate, lien, tempsLecture, type Article, type Praticien, type Soin } from '../lib/contenu';
+
+interface Props {
+  article: Article;
+  auteur: Praticien;
+  soin: Soin;
+}
+const { article, auteur, soin } = Astro.props;
+const a = article.data;
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: a.titre,
+  description: a.description,
+  datePublished: a.date.toISOString().slice(0, 10),
+  inLanguage: 'fr-BE',
+  author: { '@type': 'Person', name: auteur.data.nom, jobTitle: auteur.data.metier, url: new URL(lien(`equipe/${auteur.id}/`), Astro.site).href },
+  publisher: { '@type': 'MedicalClinic', name: 'Sève' },
+};
+---
+<BaseLayout titre={a.titre} description={a.description}>
+  <FilAriane etapes={[{ libelle: 'Conseils', chemin: 'conseils/' }, { libelle: a.titre }]} />
+  <article class="conteneur article">
+    <header class="article__entete">
+      <p class="article__soin" data-reveal><a href={lien(`conseils/?soin=${soin.id}`)}>{soin.data.nom}</a></p>
+      <h1 class="article__titre" data-reveal>{a.titre}</h1>
+      <p class="article__meta" data-reveal>
+        <span>Par <a href={lien(`equipe/${auteur.id}/`)}>{auteur.data.nom}</a>, {auteur.data.metier.split(',')[0].toLowerCase()}</span>
+        <time datetime={a.date.toISOString().slice(0, 10)}>{formaterDate(a.date)}</time>
+        <span>{tempsLecture(article.body)} min de lecture</span>
+      </p>
+    </header>
+    <div class="article__image" data-reveal>
+      <Picture src={photoSoin(soin.id)} formats={['avif', 'webp']} widths={[640, 960, 1280, 1600]} sizes="(max-width: 1440px) 94vw, 1360px" alt={altSoins[soin.id]} loading="eager" />
+    </div>
+    <div class="prose article__corps">
+      <slot />
+    </div>
+    <aside class="article__avertissement" aria-label="Avertissement">
+      <p>Ces conseils ne remplacent pas une consultation. En cas de doute, parlez-en à votre médecin.</p>
+    </aside>
+    <aside class="article__auteur" aria-label="L'auteur">
+      <Picture
+        class="article__auteur-photo"
+        src={auteur.data.photo}
+        formats={['avif', 'webp']}
+        widths={[160, 320]}
+        sizes="5rem"
+        alt=""
+      />
+      <p>
+        <span class="metier"><span class="pastille-couleur" style={`--c:${couleurPraticien(auteur)}`}></span>Écrit par</span>
+        <a href={lien(`equipe/${auteur.id}/`)}>{auteur.data.nom}</a>, {auteur.data.metier.toLowerCase()} au cabinet.
+      </p>
+    </aside>
+  </article>
+  <AppelFinal praticien={auteur.id} soin={soin.id} libelle={`Prendre rendez-vous avec ${auteur.data.prenom}`} />
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+</BaseLayout>
+
+<style>
+  .article { padding-top: clamp(2rem, 6vw, 4.5rem); }
+  .article__entete { max-width: 60rem; margin-bottom: clamp(2.5rem, 6vw, 4rem); }
+  .article__soin { margin: 0 0 1rem; font-family: var(--titre); font-style: italic; font-size: 1.35rem; color: var(--accent); }
+  .article__soin a { text-decoration: none; }
+  .article__titre { font-size: clamp(2.5rem, 1.3rem + 4.4vw, 5.8rem); line-height: .98; max-width: 18ch; font-variation-settings: "SOFT" 100, "opsz" 144; }
+  .article__meta { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 1.75rem 0 0; color: var(--texte-doux); }
+  .article__meta a { color: var(--texte); font-weight: 600; }
+  .article__image { margin-bottom: clamp(2.5rem, 6vw, 4rem); }
+  .article__image :global(img) { width: 100%; height: clamp(16rem, 46vh, 32rem); object-fit: cover; border-radius: var(--rayon-image); }
+  .article__corps :global(p:first-child)::first-letter { float: left; font-family: var(--titre); font-size: 4.2em; line-height: .8; padding: .08em .1em 0 0; color: var(--accent); }
+  .article__avertissement { margin-top: 3rem; max-width: var(--largeur-texte); padding: 1.25rem 1.5rem; border-radius: var(--rayon); background: var(--fond-2); }
+  .article__avertissement p { margin: 0; }
+  .article__auteur { display: flex; align-items: center; gap: 1.25rem; margin-top: 2.5rem; max-width: var(--largeur-texte); }
+  .article__auteur p { margin: 0; }
+  .article__auteur a { font-weight: 600; }
+  .article__auteur .metier { margin-right: .4rem; }
+  .article__auteur-photo { width: 5rem; height: 5rem; border-radius: 50%; object-fit: cover; flex: none; }
+</style>

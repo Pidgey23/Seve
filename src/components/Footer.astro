@@ -1,0 +1,58 @@
+---
+import cabinet from '../data/cabinet.json';
+import Rappel112 from './Rappel112.astro';
+
+const base = import.meta.env.BASE_URL;
+const annee = new Date().getFullYear();
+---
+<footer class="pied">
+  <div class="conteneur">
+    <div class="pied__grille">
+      <div>
+        <h2 class="pied__titre">Le cabinet</h2>
+        <address>
+          {cabinet.adresse.rue}<br />
+          {cabinet.adresse.codePostal} {cabinet.adresse.ville}
+        </address>
+        <p>
+          <a class="tel-lien" href={`tel:${cabinet.telephoneLien}`}>{cabinet.telephone}</a>
+          <span class="tel-texte">{cabinet.telephone}</span>
+        </p>
+      </div>
+      <div>
+        <h2 class="pied__titre">Le secrétariat répond</h2>
+        <dl class="pied__horaires">
+          {cabinet.horaires.map((ligne) => (
+            <>
+              <dt>{ligne.jours}</dt>
+              <dd>{ligne.heures}</dd>
+            </>
+          ))}
+        </dl>
+      </div>
+      <nav aria-label="Pages du site">
+        <h2 class="pied__titre">Le site</h2>
+        <ul>
+          {cabinet.navigation.map((lien) => (
+            <li><a href={base + lien.chemin}>{lien.libelle}</a></li>
+          ))}
+          <li><a href={`${base}rendez-vous/`}>Prendre rendez-vous</a></li>
+        </ul>
+      </nav>
+      <nav aria-label="Informations">
+        <h2 class="pied__titre">Informations</h2>
+        <ul>
+          {cabinet.liensPied.map((lien) => (
+            <li><a href={base + lien.chemin}>{lien.libelle}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </div>
+    <Rappel112 class="pied__112" />
+    <p class="pied__marque" aria-hidden="true">Sè<em>ve</em></p>
+    <div class="pied__bas">
+      <p>© {annee} Sève. Projet démo, cabinet fictif.</p>
+      <p>Les conseils de ce site ne remplacent pas une consultation.</p>
+    </div>
+  </div>
+</footer>

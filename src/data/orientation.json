@@ -1,0 +1,45 @@
+{
+  "situations": [
+    { "valeur": "dos", "texte": "mal au dos", "lien": "osteopathie" },
+    { "valeur": "stress", "texte": "du stress ou du mal à dormir", "lien": "sophrologie" },
+    { "valeur": "alimentation", "texte": "des questions sur mon alimentation", "lien": "dietetique" },
+    { "valeur": "sport", "texte": "une blessure de sport", "lien": "kinesitherapie" },
+    { "valeur": "grossesse", "texte": "des inconforts de grossesse", "lien": "osteopathie" },
+    { "valeur": "bebe", "texte": "un bébé qui semble inconfortable", "lien": "osteopathie" }
+  ],
+  "durees": [
+    { "valeur": "jours", "texte": "quelques jours" },
+    { "valeur": "semaines", "texte": "quelques semaines" },
+    { "valeur": "mois", "texte": "plusieurs mois" }
+  ],
+  "objectifs": [
+    { "valeur": "vite", "texte": "aller mieux rapidement" },
+    { "valeur": "comprendre", "texte": "comprendre ce qui se passe" },
+    { "valeur": "habitudes", "texte": "prendre de bonnes habitudes" }
+  ],
+  "reponses": {
+    "dos": {
+      "defaut": { "soins": ["osteopathie", "kinesitherapie"], "texte": "L'ostéopathie avec Élise pour comprendre d'où vient la douleur, ou la kinésithérapie avec Thomas si votre médecin vous a prescrit des séances." },
+      "mois": { "soins": ["kinesitherapie", "osteopathie"], "texte": "Pour une douleur qui dure, la kinésithérapie avec Thomas aide à renforcer le dos sur la durée. Élise, ostéopathe, peut compléter le suivi." },
+      "habitudes": { "soins": ["kinesitherapie"], "texte": "La kinésithérapie avec Thomas : des exercices simples et des conseils de posture que vous pourrez continuer chez vous." }
+    },
+    "stress": {
+      "defaut": { "soins": ["sophrologie"], "texte": "La sophrologie avec Lucie : des exercices de respiration et de détente, en séance puis chez vous." },
+      "mois": { "soins": ["sophrologie"], "texte": "La sophrologie avec Lucie peut vous aider. Si vous traversez une période très difficile depuis longtemps, parlez-en aussi à votre médecin." }
+    },
+    "alimentation": {
+      "defaut": { "soins": ["dietetique"], "texte": "La diététique avec Nora : on part de ce que vous aimez manger, sans régime miracle." }
+    },
+    "sport": {
+      "defaut": { "soins": ["kinesitherapie", "osteopathie"], "texte": "La kinésithérapie avec Thomas pour rééduquer et reprendre sans vous blesser à nouveau. Élise, ostéopathe, peut aider pour les tensions après l'effort." },
+      "habitudes": { "soins": ["kinesitherapie", "dietetique"], "texte": "La kinésithérapie avec Thomas pour bouger mieux, et la diététique avec Nora pour bien manger autour de l'effort." }
+    },
+    "grossesse": {
+      "defaut": { "soins": ["osteopathie"], "texte": "L'ostéopathie avec Élise, formée à l'accompagnement des femmes enceintes, en complément du suivi par votre gynécologue ou votre sage-femme." },
+      "habitudes": { "soins": ["dietetique", "osteopathie"], "texte": "La diététique avec Nora pour bien manger pendant la grossesse, et l'ostéopathie avec Élise pour les inconforts." }
+    },
+    "bebe": {
+      "defaut": { "soins": ["osteopathie"], "texte": "L'ostéopathie avec Élise, en complément du suivi par votre pédiatre. Si votre bébé a de la fièvre ou refuse de boire, consultez d'abord un médecin." }
+    }
+  }
+}

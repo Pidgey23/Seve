@@ -1,0 +1,22 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import BandesSoins from '../../components/BandesSoins.astro';
+import AppelFinal from '../../components/AppelFinal.astro';
+import Feuille from '../../components/Feuille.astro';
+import { photosCabinet } from '../../lib/photos';
+---
+<BaseLayout
+  photoEntete={photosCabinet.ombresFeuilles}
+  titre="Les soins"
+  description="Ostéopathie, kinésithérapie, diététique et sophrologie à Namur : ce que fait chaque soin, pour qui, et comment se passe la première séance."
+>
+  <FilAriane etapes={[{ libelle: 'Soins' }]} />
+  <PageEntete photo={photosCabinet.ombresFeuilles} position="center 40%" intro="Ostéopathie, kinésithérapie, diététique et sophrologie : ce que fait chaque soin, pour qui, et comment se passe la première séance.">Quatre soins, <em>une même attention.</em></PageEntete>
+  <section class="section conteneur" aria-label="Les quatre soins">
+    <Feuille />
+    <BandesSoins niveauTitre="h2" />
+  </section>
+  <AppelFinal />
+</BaseLayout>

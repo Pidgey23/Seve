@@ -1,0 +1,21 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PageEntete from '../components/PageEntete.astro';
+import Icone from '../components/Icone.astro';
+import FilAriane from '../components/FilAriane.astro';
+
+const base = import.meta.env.BASE_URL;
+---
+<BaseLayout
+  titre="Page introuvable"
+  indexer={false}
+  description="Cette page n'existe pas ou a été déplacée."
+>
+  <FilAriane etapes={[{ libelle: 'Page introuvable' }]} />
+  <PageEntete intro="Elle a peut-être été déplacée. Voici de quoi retrouver votre chemin.">Cette page s'est égarée <em>dans le jardin.</em></PageEntete>
+  <div class="conteneur liens-404">
+    <a class="lien-fleche" href={base}>Retour à l'accueil<Icone nom="fleche" /></a>
+    <a class="lien-fleche" href={`${base}soins/`}>Voir les soins<Icone nom="fleche" /></a>
+    <a class="lien-fleche" href={`${base}rendez-vous/`}>Prendre rendez-vous<Icone nom="fleche" /></a>
+  </div>
+</BaseLayout>

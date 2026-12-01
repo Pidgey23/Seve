@@ -1,0 +1,111 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Icone from '../components/Icone.astro';
+import BandesSoins from '../components/BandesSoins.astro';
+import PortraitsEquipe from '../components/PortraitsEquipe.astro';
+import ListeArticles from '../components/ListeArticles.astro';
+import AppelFinal from '../components/AppelFinal.astro';
+import Manifeste from '../components/Manifeste.astro';
+import PhraseOrientation from '../components/PhraseOrientation.astro';
+import AvisDefilement from '../components/AvisDefilement.astro';
+import Feuille from '../components/Feuille.astro';
+import Mosaique from '../components/Mosaique.astro';
+import { photosCabinet } from '../lib/photos';
+import JsonLdCabinet from '../components/JsonLdCabinet.astro';
+import { Picture } from 'astro:assets';
+import photoHero from '../assets/cabinet/hero-veranda.jpg';
+import { articlesTries, praticiensTries } from '../lib/contenu';
+
+const base = import.meta.env.BASE_URL;
+const praticiens = await praticiensTries();
+const derniersArticles = (await articlesTries()).slice(0, 3);
+---
+<BaseLayout
+  titre="Sève, ostéopathe, kiné, diététicienne et sophrologue à Namur"
+  description="Cabinet de santé à Namur : ostéopathie, kinésithérapie, diététique et sophrologie sous un même toit, près de la gare. Prise de rendez-vous en ligne."
+  surHero
+>
+  <section class="hero" aria-labelledby="titre-hero">
+    <div class="hero__media" data-parallaxe>
+      <Picture
+        src={photoHero}
+        formats={['avif', 'webp']}
+        widths={[640, 960, 1280, 1920, 2400]}
+        sizes="100vw"
+        alt=""
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="hero__voile"></div>
+    <div class="hero__contenu conteneur" data-efface>
+      <h1 class="hero__titre" id="titre-hero">Ostéo, kiné, diététique et sophrologie à Namur, <em>sous un même toit.</em></h1>
+      <div class="hero__cote">
+        <p class="hero__intro">Quatre praticiens dans une maison claire près de la gare, et le temps de vous écouter.</p>
+        <div class="hero__actions">
+          <a class="btn btn--clair" href={`${base}rendez-vous/`}>Prendre rendez-vous</a>
+          <a class="lien-fleche" href="#quel-soin">Quel soin pour moi ?<Icone nom="fleche" /></a>
+        </div>
+        <ul class="preuves">
+          <li><Icone nom="etoile" />4,9 / 5 sur 180 avis (fictifs)</li>
+          <li><Icone nom="acces" />Accès de plain-pied</li>
+          <li><Icone nom="horloge" />Réponse sous 24 h ouvrables</li>
+          <li><Icone nom="lieu" />À 8 min de la gare</li>
+        </ul>
+      </div>
+      <p class="hero__mot" aria-hidden="true">Sè<em>ve</em></p>
+    </div>
+  </section>
+
+  <Manifeste />
+
+  <PhraseOrientation />
+
+  <section class="section conteneur" aria-labelledby="titre-soins">
+    <Feuille />
+    <h2 class="section__titre" id="titre-soins" data-reveal>Quatre soins, <em>une même attention.</em></h2>
+    <BandesSoins />
+  </section>
+
+  <section class="section bande-sauge" aria-labelledby="titre-equipe">
+    <div class="conteneur">
+      <Feuille />
+      <h2 class="section__titre" id="titre-equipe" data-reveal>Quatre praticiens, <em>une seule adresse.</em></h2>
+      <PortraitsEquipe praticiens={praticiens} />
+    </div>
+  </section>
+
+  <AvisDefilement />
+
+  <section class="section conteneur" aria-labelledby="titre-cabinet">
+    <Mosaique grande={photosCabinet.entree} petite={photosCabinet.salleAttente} altGrande="La grande double porte en bois du cabinet, de plain-pied sur la rue" altPetite="Un coin de la salle d’attente, avec deux canapés et une plante">
+      <h2 class="section__titre accueil-cabinet__titre" id="titre-cabinet" data-reveal>Une maison claire, <em>au bout du jardin.</em></h2>
+      <div class="accueil-cabinet__texte" data-reveal>
+        <p class="lettrine">Une maison de maître rénovée à huit minutes à pied de la gare, entièrement de plain-pied : pas une marche entre le trottoir et la salle de soin.</p>
+        <p>La salle d'attente donne sur le jardin. On y attend rarement longtemps, et toujours assis.</p>
+        <a class="lien-fleche" href={`${base}le-cabinet/`}>Visiter le cabinet<Icone nom="fleche" /></a>
+      </div>
+    </Mosaique>
+  </section>
+
+  <section class="section conteneur" aria-labelledby="titre-conseils">
+    <Feuille />
+    <h2 class="section__titre" id="titre-conseils" data-reveal>Des conseils simples, <em>entre deux séances.</em></h2>
+    <ListeArticles articles={derniersArticles} />
+    <p class="accueil-suite" data-reveal><a class="lien-fleche" href={`${base}conseils/`}>Tous les conseils<Icone nom="fleche" /></a></p>
+  </section>
+
+  <AppelFinal />
+  <JsonLdCabinet />
+</BaseLayout>
+
+<script>
+  import { initHero } from '../scripts/hero.js';
+  initHero();
+</script>
+
+<style>
+  .accueil-suite { margin: 3rem 0 0; }
+  .accueil-cabinet__titre { font-size: clamp(2.2rem, 1.3rem + 2.8vw, 4.2rem); margin-bottom: 1.5rem; }
+  .accueil-cabinet__texte { font-size: 1.15rem; max-width: 46ch; }
+</style>

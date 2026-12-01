@@ -1,0 +1,69 @@
+{
+  "nom": "Sève",
+  "accroche": "Cabinet de santé et de bien-être à Namur",
+  "adresse": {
+    "rue": "Rue Rogier 48",
+    "codePostal": "5000",
+    "ville": "Namur",
+    "lat": 50.4672,
+    "lng": 4.8694
+  },
+  "telephone": "081 00 00 00",
+  "telephoneLien": "+3281000000",
+  "email": "secretariat@seve.example",
+  "horaires": [
+    {
+      "jours": "Lundi au vendredi",
+      "heures": "8 h 30 – 18 h"
+    },
+    {
+      "jours": "Samedi",
+      "heures": "9 h – 12 h"
+    }
+  ],
+  "navigation": [
+    {
+      "libelle": "Soins",
+      "chemin": "soins/"
+    },
+    {
+      "libelle": "Équipe",
+      "chemin": "equipe/"
+    },
+    {
+      "libelle": "Le cabinet",
+      "chemin": "le-cabinet/"
+    },
+    {
+      "libelle": "Tarifs",
+      "chemin": "tarifs-remboursements/"
+    },
+    {
+      "libelle": "Conseils",
+      "chemin": "conseils/"
+    },
+    {
+      "libelle": "Contact",
+      "chemin": "contact/"
+    }
+  ],
+  "liensPied": [
+    {
+      "libelle": "Déclaration d'accessibilité",
+      "chemin": "accessibilite/"
+    },
+    {
+      "libelle": "Confidentialité",
+      "chemin": "confidentialite/"
+    },
+    {
+      "libelle": "Mentions légales",
+      "chemin": "mentions/"
+    }
+  ],
+  "formspree": {
+    "rappel": "",
+    "message": "",
+    "rendezVous": ""
+  }
+}

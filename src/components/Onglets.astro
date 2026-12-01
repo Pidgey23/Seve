@@ -1,0 +1,26 @@
+---
+interface Props {
+  libelle: string;
+  options: { valeur: string; texte: string }[];
+}
+const { libelle, options } = Astro.props;
+---
+<div class="onglets" role="group" aria-label={libelle} data-onglets hidden>
+  {options.map((o, i) => (
+    <button class="onglets__bouton" type="button" data-valeur={o.valeur} aria-pressed={i === 0 ? 'true' : 'false'}>{o.texte}</button>
+  ))}
+</div>
+<p class="visuellement-cache" aria-live="polite" data-onglets-annonce></p>
+
+<script>
+  import { initOnglets } from '../scripts/onglets.js';
+  initOnglets();
+</script>
+
+<style>
+  .onglets[hidden] { display: none; }
+  .onglets { display: flex; flex-wrap: wrap; gap: .25rem 1.75rem; margin-bottom: clamp(2.5rem, 6vw, 4rem); }
+  .onglets__bouton { min-height: 2.75rem; padding: .2rem 0; border: 0; background: linear-gradient(var(--accent-deco), var(--accent-deco)) 0 100% / 0 2px no-repeat; color: var(--texte-doux); font-family: var(--titre); font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.2rem); font-variation-settings: "SOFT" 100; cursor: pointer; transition: color .4s var(--courbe), background-size .5s var(--courbe); }
+  .onglets__bouton:hover { color: var(--texte); }
+  .onglets__bouton[aria-pressed="true"] { color: var(--texte); font-style: italic; background-size: 100% 2px; }
+</style>

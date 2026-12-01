@@ -1,0 +1,126 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import Rappel112 from '../../components/Rappel112.astro';
+import PlanAcces from '../../components/PlanAcces.astro';
+import Champ from '../../components/Champ.astro';
+import cabinet from '../../data/cabinet.json';
+import { lien, soinsTries } from '../../lib/contenu';
+import { photosCabinet } from '../../lib/photos';
+
+const soins = await soinsTries();
+const optionsSoins = [{ valeur: '', texte: 'Je ne sais pas encore' }, ...soins.map((s) => ({ valeur: s.id, texte: s.data.nom }))];
+---
+<BaseLayout
+  photoEntete={photosCabinet.entree}
+  titre="Contact et accès"
+  description="Adresse, téléphone et horaires du cabinet Sève à Namur, à 8 minutes à pied de la gare. Accès de plain-pied. Demandez à être rappelé."
+>
+  <FilAriane etapes={[{ libelle: 'Contact' }]} />
+  <PageEntete photo={photosCabinet.entree} position="center 70%" alt="La grande double porte en bois du cabinet, au ras du trottoir, sans marche" intro="Le secrétariat vous répond du lundi au samedi matin.">Venir au cabinet, <em>ou nous écrire.</em></PageEntete>
+
+  <section class="conteneur contact" aria-label="Coordonnées">
+    <div data-reveal>
+      <h2 class="contact__titre">Adresse</h2>
+      <address>{cabinet.adresse.rue}<br />{cabinet.adresse.codePostal} {cabinet.adresse.ville}</address>
+    </div>
+    <div data-reveal>
+      <h2 class="contact__titre">Téléphone</h2>
+      <p>
+        <a class="tel-lien" href={`tel:${cabinet.telephoneLien}`}>{cabinet.telephone}</a>
+        <span class="tel-texte">{cabinet.telephone}</span>
+      </p>
+    </div>
+    <div data-reveal>
+      <h2 class="contact__titre">Horaires du secrétariat</h2>
+      <dl class="pied__horaires">
+        {cabinet.horaires.map((ligne) => (
+          <>
+            <dt>{ligne.jours}</dt>
+            <dd>{ligne.heures}</dd>
+          </>
+        ))}
+      </dl>
+    </div>
+  </section>
+  <div class="conteneur contact__112" data-reveal>
+    <Rappel112 />
+  </div>
+
+  <section class="section conteneur contact__formulaires" aria-labelledby="titre-rappel">
+    <div>
+      <h2 class="section__titre" id="titre-rappel" data-reveal>Être rappelé, <em>simplement.</em></h2>
+      <p class="contact__intro">Laissez votre nom et votre numéro : le secrétariat vous rappelle dans la journée ouvrable. Pour choisir vous-même un créneau, utilisez la <a href={lien('rendez-vous/')}>prise de rendez-vous en ligne</a>.</p>
+      <form class="formulaire" data-formulaire data-formspree={cabinet.formspree.rappel} data-succes-titre="Demande de rappel envoyée." data-succes-texte="Le secrétariat vous rappelle dans la journée ouvrable.">
+        <Champ id="rappel-nom" nom="nom" libelle="Nom et prénom" libelleErreur="votre nom et votre prénom" requis autocomplete="name" />
+        <Champ id="rappel-tel" nom="telephone" type="tel" libelle="Téléphone" libelleErreur="votre numéro de téléphone" requis autocomplete="tel" aide="Par exemple 0470 12 34 56." />
+        <Champ id="rappel-soin" nom="soin" type="select" libelle="Pour quel soin ?" libelleErreur="le soin" options={optionsSoins} />
+        <div class="champ">
+          <label class="case" for="rappel-accord">
+            <input type="checkbox" id="rappel-accord" name="accord" required aria-describedby="rappel-accord-erreur" data-erreur="Cochez la case pour que nous puissions vous rappeler." />
+            <span>J'accepte que Sève utilise ces informations pour me rappeler. <a href={lien('confidentialite/')}>Politique de confidentialité</a></span>
+          </label>
+          <p class="champ__erreur" id="rappel-accord-erreur" hidden></p>
+        </div>
+        <button class="btn formulaire__envoi" type="submit">Être rappelé</button>
+      </form>
+      <div class="formulaire__statut" role="status" data-formulaire-statut hidden><h3 tabindex="-1"></h3><p></p></div>
+    </div>
+
+    <details class="contact__message">
+      <summary>Je préfère écrire un message</summary>
+      <form class="formulaire" data-formulaire data-formspree={cabinet.formspree.message} data-succes-titre="Message envoyé." data-succes-texte="Le secrétariat vous répond par e-mail sous 24 h ouvrables.">
+        <Champ id="message-nom" nom="nom" libelle="Nom et prénom" libelleErreur="votre nom et votre prénom" requis autocomplete="name" />
+        <Champ id="message-email" nom="email" type="email" libelle="E-mail" libelleErreur="votre adresse e-mail" requis autocomplete="email" />
+        <Champ id="message-texte" nom="message" type="textarea" libelle="Votre message" libelleErreur="votre message" requis aide="Ne précisez pas d'informations médicales détaillées ici." />
+        <div class="champ">
+          <label class="case" for="message-accord">
+            <input type="checkbox" id="message-accord" name="accord" required aria-describedby="message-accord-erreur" data-erreur="Cochez la case pour que nous puissions vous répondre." />
+            <span>J'accepte que Sève utilise ces informations pour me répondre. <a href={lien('confidentialite/')}>Politique de confidentialité</a></span>
+          </label>
+          <p class="champ__erreur" id="message-accord-erreur" hidden></p>
+        </div>
+        <button class="btn formulaire__envoi" type="submit">Envoyer le message</button>
+      </form>
+      <div class="formulaire__statut" role="status" data-formulaire-statut hidden><h3 tabindex="-1"></h3><p></p></div>
+    </details>
+  </section>
+
+  <section class="section conteneur contact__acces" aria-labelledby="titre-acces">
+    <h2 class="section__titre" id="titre-acces" data-reveal>Venir <em>au cabinet.</em></h2>
+    <div class="contact__acces-grille">
+      <ul class="contact__acces-liste">
+        <li data-reveal><h3>À pied depuis la gare</h3><p>Huit minutes à pied depuis la gare de Namur, sur un trottoir plat, sans escalier.</p></li>
+        <li data-reveal><h3>En bus</h3><p>Plusieurs lignes TEC s'arrêtent à la gare de Namur, à quelques minutes du cabinet.</p></li>
+        <li data-reveal><h3>En voiture</h3><p>Parking de la gare à cinq minutes à pied, et stationnement en zone bleue dans la rue.</p></li>
+        <li data-reveal><h3>En fauteuil</h3><p>Entrée de plain-pied, portes de 95 cm, toutes les salles au rez-de-chaussée et toilettes adaptées.</p></li>
+      </ul>
+      <PlanAcces />
+    </div>
+  </section>
+</BaseLayout>
+
+<script>
+  import { initFormulaires } from '../../scripts/formulaire.js';
+  initFormulaires();
+</script>
+
+<style>
+  .contact { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2.5rem 3rem; padding-bottom: 2.5rem; }
+  .contact__titre { margin: 0 0 .6rem; font-size: clamp(1.6rem, 1.2rem + 1.2vw, 2.2rem); }
+  address { font-style: normal; }
+  .contact__intro { max-width: 46ch; font-size: 1.15rem; margin-bottom: 2rem; }
+  .contact__intro a { color: var(--accent); font-weight: 600; }
+  .contact__formulaires { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 3rem 5rem; align-items: start; }
+  .contact__message { align-self: end; }
+  .contact__message summary { cursor: pointer; display: inline-flex; min-height: 2.75rem; align-items: center; margin-bottom: 1.5rem; font-family: var(--titre); font-size: clamp(1.4rem, 1.1rem + 1vw, 2rem); font-style: italic; color: var(--accent); background: linear-gradient(currentColor, currentColor) 0 90% / 100% 1px no-repeat; }
+  .contact__acces-grille { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 3rem 5rem; align-items: start; }
+  .contact__acces-liste { list-style: none; margin: 0; padding: 0; display: grid; gap: 2rem; }
+  .contact__acces-liste h3 { font-size: clamp(1.4rem, 1.15rem + .8vw, 1.9rem); margin-bottom: .4rem; }
+  .contact__acces-liste p { margin: 0; max-width: 38ch; }
+  .formulaire__statut { margin-top: 1.5rem; max-width: 40rem; }
+  @media (max-width: 860px) {
+    .contact, .contact__formulaires, .contact__acces-grille { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>

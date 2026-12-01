@@ -1,0 +1,62 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import PlanMaison from '../../components/PlanMaison.astro';
+import AppelFinal from '../../components/AppelFinal.astro';
+import Icone from '../../components/Icone.astro';
+import { lien } from '../../lib/contenu';
+import Feuille from '../../components/Feuille.astro';
+import Mosaique from '../../components/Mosaique.astro';
+import { photosCabinet } from '../../lib/photos';
+---
+<BaseLayout
+  photoEntete={photosCabinet.salleAttente}
+  titre="Le cabinet"
+  description="Une maison de maître rénovée à 8 minutes de la gare de Namur, entièrement de plain-pied, avec salle d'attente sur le jardin et toilettes adaptées."
+>
+  <FilAriane etapes={[{ libelle: 'Le cabinet' }]} />
+  <PageEntete photo={photosCabinet.salleAttente} position="center 70%" alt="Deux canapés crème et une plante dans un coin lumineux de la salle d’attente" intro="Une maison de maître rénovée près de la gare de Namur, entièrement de plain-pied.">Une maison claire, <em>au bout du jardin.</em></PageEntete>
+
+  <section class="section conteneur colonnes" aria-labelledby="titre-histoire">
+    <div class="colonnes__titre" data-reveal>
+      <Feuille />
+      <h2 class="section__titre" id="titre-histoire">Une maison, <em>quatre métiers.</em></h2>
+    </div>
+    <div class="prose" data-reveal>
+      <p class="lettrine">En 2017, Élise Martin, ostéopathe, rachète une maison de maître de la rue Rogier, à deux pas de la gare. Elle veut un lieu où plusieurs praticiens travaillent côte à côte, se parlent et s'envoient les patients quand c'est utile.</p>
+      <p>Les travaux suppriment toutes les marches du rez-de-chaussée, élargissent les portes et ouvrent la salle d'attente sur le jardin. Thomas, Nora puis Lucie rejoignent Sève entre 2019 et 2021.</p>
+    </div>
+  </section>
+
+  <section class="section bande-rose" aria-labelledby="titre-visite">
+    <div class="conteneur">
+      <Feuille />
+      <h2 class="section__titre" id="titre-visite" data-reveal>La visite, <em>pièce par pièce.</em></h2>
+      <PlanMaison />
+    </div>
+  </section>
+
+  <section class="section conteneur acces" aria-labelledby="titre-acces">
+    <Mosaique grande={photosCabinet.entree} petite={photosCabinet.ombresFeuilles} altGrande="La grande double porte en bois du cabinet, sans marche ni seuil">
+    <h2 class="section__titre acces__titre" id="titre-acces" data-reveal>Venir <em>sans souci.</em></h2>
+    <ul class="acces__liste">
+      <li data-reveal><h3>Accès en fauteuil</h3><p>Entrée de plain-pied, portes de 95 cm, toutes les salles au rez-de-chaussée, toilettes adaptées.</p></li>
+      <li data-reveal><h3>En train</h3><p>Huit minutes à pied depuis la gare de Namur, sur un trottoir plat.</p></li>
+      <li data-reveal><h3>En bus</h3><p>Plusieurs lignes TEC s'arrêtent à la gare, à quelques minutes du cabinet.</p></li>
+      <li data-reveal><h3>En voiture</h3><p>Parking de la gare à cinq minutes, et stationnement en zone bleue dans la rue.</p></li>
+    </ul>
+    <p data-reveal><a class="lien-fleche" href={lien('contact/')}>Plan d'accès et itinéraire<Icone nom="fleche" /></a></p>
+    </Mosaique>
+  </section>
+
+  <AppelFinal rangAvis={5} />
+</BaseLayout>
+
+<style>
+  .acces__titre { font-size: clamp(2.2rem, 1.3rem + 2.8vw, 4.2rem); }
+  .acces__liste { list-style: none; margin: 0 0 2rem; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 3rem; }
+  .acces__liste h3 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem); margin-bottom: .5rem; }
+  .acces__liste p { margin: 0; font-size: 1.1rem; max-width: 36ch; }
+  @media (max-width: 860px) { .acces__liste { grid-template-columns: minmax(0, 1fr); } }
+</style>

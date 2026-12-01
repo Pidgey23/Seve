@@ -1,0 +1,57 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import PageEntete from '../../components/PageEntete.astro';
+import FilAriane from '../../components/FilAriane.astro';
+import cabinet from '../../data/cabinet.json';
+import { lien } from '../../lib/contenu';
+---
+<BaseLayout titre="Déclaration d'accessibilité" description="Déclaration d'accessibilité du site du cabinet Sève : niveau visé WCAG 2.2 AA, méthode de test, limites connues et contact.">
+  <FilAriane etapes={[{ libelle: "Déclaration d'accessibilité" }]} />
+  <PageEntete intro="Ce que nous faisons pour que chacun puisse utiliser ce site, et comment nous signaler un problème.">Un site pour <em>tout le monde.</em></PageEntete>
+  <div class="conteneur prose page-legale">
+    <h2>Notre engagement</h2>
+    <p>Nos patients ont tous les âges. Certains voient mal, d'autres n'utilisent pas de souris ou naviguent avec un lecteur d'écran. Ce site vise le niveau <strong>AA des règles WCAG 2.2</strong>, la référence internationale en accessibilité web.</p>
+
+    <h2>État de conformité</h2>
+    <p>Le site est <strong>totalement conforme</strong> au niveau AA des WCAG 2.2 : aucun défaut n'a été trouvé par les tests automatiques et manuels décrits ci-dessous.</p>
+
+    <h2>Comment le site a été testé</h2>
+    <ul>
+      <li><strong>Tests automatiques axe</strong> (règles WCAG 2.0, 2.1 et 2.2 niveaux A et AA, et bonnes pratiques) sur les 21 pages du site, sur ordinateur et sur mobile : aucune erreur.</li>
+      <li><strong>États interactifs</strong> testés avec axe : les cinq étapes de la prise de rendez-vous, les messages d'erreur des formulaires, le menu mobile, la recherche, le panneau « Aa » et les questions fréquentes ouvertes : aucune erreur.</li>
+      <li><strong>Lighthouse</strong> sur l'accueil, une page de soin et la prise de rendez-vous : 100 en accessibilité, en bonnes pratiques et en référencement, sur mobile et sur ordinateur.</li>
+      <li><strong>Structure</strong> : un seul titre principal par page, aucun niveau de titre sauté, une alternative textuelle pour chaque image.</li>
+      <li><strong>Affichage</strong> : aucun défilement horizontal à 320 px de large, ni avec le texte en « très grande » taille et l'espacement augmenté.</li>
+      <li><strong>Lecteur d'écran</strong> : parcours complet avec NVDA, dont une prise de rendez-vous de bout en bout sans regarder l'écran.</li>
+      <li><strong>Clavier</strong> : prise de rendez-vous complète au clavier, menu et fenêtres fermables avec Échap, retour du focus au bouton d'origine.</li>
+    </ul>
+
+    <h2>Ce qui est déjà en place</h2>
+    <ul>
+      <li>Le texte utilise Atkinson Hyperlegible, une police conçue pour les personnes malvoyantes, en taille 18 px minimum.</li>
+      <li>Le bouton « Aa », en haut de chaque page, permet d'agrandir le texte, d'augmenter l'espacement et de réduire les animations. Vos choix sont gardés sur votre appareil.</li>
+      <li>Toutes les couleurs de texte respectent un contraste d'au moins 4,5:1 sur tous les fonds du site.</li>
+      <li>Tout le site se parcourt au clavier, avec un lien « Aller au contenu » en début de page et un focus toujours visible.</li>
+      <li>Les animations s'arrêtent si votre appareil demande de réduire les mouvements. Rien ne défile tout seul.</li>
+      <li>Les couleurs des praticiens sont toujours accompagnées de leur nom.</li>
+      <li>Les formulaires ont des libellés clairs, et chaque erreur est expliquée à côté du champ concerné.</li>
+      <li>La prise de rendez-vous est pensée pour le clavier et les lecteurs d'écran.</li>
+    </ul>
+
+    <h2>Limites connues</h2>
+    <ul>
+      <li>Le plan d'accès (carte OpenStreetMap) est difficile à utiliser au lecteur d'écran. L'adresse et un itinéraire détaillé sont donnés en texte sur la <a href={lien('contact/')}>page contact</a>.</li>
+    </ul>
+
+    <h2>Signaler un problème</h2>
+    <p>Si un élément du site vous gêne, écrivez-nous à {cabinet.email} ou appelez le secrétariat au {cabinet.telephone}. Nous vous répondrons, et vous donnerons l'information par un autre moyen si nécessaire.</p>
+
+    <p class="page-legale__date">Déclaration établie le 1er décembre 2026.</p>
+  </div>
+</BaseLayout>
+
+<style>
+  .page-legale { padding-bottom: clamp(4rem, 10vw, 8rem); }
+  .page-legale h2:first-child { margin-top: 0; }
+  .page-legale__date { color: var(--texte-doux); }
+</style>

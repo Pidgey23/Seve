@@ -1,0 +1,83 @@
+---
+const pieces = [
+  { id: 'entree', nom: 'Entrée de plain-pied', texte: "Depuis le trottoir de la rue Rogier, une porte de 95 cm et aucune marche. Une sonnette est placée à hauteur de fauteuil.", x: 230, y: 20, l: 140, h: 70 },
+  { id: 'accueil', nom: 'Accueil et secrétariat', texte: "Le secrétariat vous accueille du lundi au samedi matin. Le comptoir a une partie basse, accessible assis.", x: 200, y: 90, l: 200, h: 110 },
+  { id: 'attente', nom: "Salle d'attente sur le jardin", texte: "Des fauteuils avec accoudoirs, de l'eau, et une grande fenêtre sur le jardin. On y attend rarement longtemps.", x: 200, y: 200, l: 200, h: 130 },
+  { id: 'osteo', nom: "Salle d'ostéopathie", texte: "La salle d'Élise, avec une table de soin réglable en hauteur et un coin à langer pour les tout-petits.", x: 20, y: 20, l: 180, h: 150 },
+  { id: 'kine', nom: 'Salle de kinésithérapie', texte: "La plus grande pièce de la maison : de la place pour bouger, des espaliers et du matériel de rééducation.", x: 20, y: 170, l: 180, h: 160 },
+  { id: 'diet', nom: 'Salle de diététique', texte: "Un bureau et une grande table pour parler de votre assiette, sans blouse ni balance au milieu de la pièce.", x: 400, y: 20, l: 180, h: 120 },
+  { id: 'sophro', nom: 'Salle de sophrologie', texte: "Une pièce calme, à l'écart de la rue, avec des fauteuils et une lumière douce.", x: 400, y: 140, l: 180, h: 110 },
+  { id: 'wc', nom: 'Toilettes adaptées', texte: "Des toilettes accessibles en fauteuil, avec barres d'appui et lavabo à bonne hauteur.", x: 400, y: 250, l: 180, h: 80 },
+  { id: 'jardin', nom: 'Le jardin', texte: "Un petit jardin de ville, visible depuis la salle d'attente. Lucie y propose parfois ses séances aux beaux jours.", x: 20, y: 330, l: 560, h: 80 },
+];
+const courts: Record<string, string> = {
+  entree: 'Entrée',
+  accueil: 'Accueil',
+  attente: 'Attente',
+  osteo: 'Ostéopathie',
+  kine: 'Kinésithérapie',
+  diet: 'Diététique',
+  sophro: 'Sophrologie',
+  wc: 'Toilettes',
+  jardin: 'Jardin',
+};
+---
+<div class="plan" data-plan>
+  <figure class="plan__dessin" aria-hidden="true">
+    <svg viewBox="0 0 600 430" class="plan__svg">
+      <text x="300" y="12" class="plan__rue">Rue Rogier</text>
+      {pieces.map((p, i) => (
+        <g class:list={['plan__piece', { 'plan__piece--jardin': p.id === 'jardin' }]} data-piece={i}>
+          <rect x={p.x} y={p.y} width={p.l} height={p.h} rx="6" pathLength="1" />
+          <text x={p.x + p.l / 2} y={p.y + p.h / 2 + 5}>{courts[p.id]}</text>
+        </g>
+      ))}
+    </svg>
+  </figure>
+  <ol class="plan__liste">
+    {pieces.map((p, i) => (
+      <li class="plan__etape" data-etape={i}>
+        <h3 class="plan__nom">{p.nom}</h3>
+        <p>{p.texte}</p>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<script>
+  import { initPlan } from '../scripts/plan.js';
+  initPlan();
+</script>
+
+<style>
+  .plan { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(2rem, 6vw, 6rem); align-items: start; }
+  .plan__dessin { position: sticky; top: calc(var(--hauteur-entete) + 6vh); margin: 0; }
+  .plan__svg { width: 100%; height: auto; overflow: visible; }
+  .plan__rue { text-anchor: middle; font-family: var(--corps); font-size: 11px; letter-spacing: .08em; fill: var(--texte-doux); }
+  .plan__piece rect { fill: transparent; stroke: var(--texte-doux); stroke-width: 1.5; stroke-dasharray: 1; stroke-dashoffset: 1; transition: stroke-dashoffset 1.2s var(--courbe), fill .8s var(--courbe), stroke .8s var(--courbe); }
+  .plan__piece text { text-anchor: middle; font-family: var(--titre); font-size: 15px; fill: var(--texte); opacity: 0; transition: opacity .8s var(--courbe); }
+  .plan__piece:global(.dessinee) rect { stroke-dashoffset: 0; }
+  .plan__piece:global(.dessinee) text { opacity: .75; }
+  .plan__piece:global(.active) rect { fill: var(--creme); stroke: var(--accent-deco); stroke-width: 2.5; }
+  .plan__piece:global(.active) text { opacity: 1; font-style: italic; fill: var(--accent); }
+  .plan__piece--jardin rect { stroke-dasharray: .02 .015; stroke-dashoffset: 0; opacity: 0; transition: opacity 1s var(--courbe), fill .8s var(--courbe), stroke .8s var(--courbe); }
+  .plan__piece--jardin:global(.dessinee) rect, :global(.sans-js) .plan__piece--jardin rect { opacity: 1; }
+  .plan__liste { list-style: none; margin: 0; padding: 0; }
+  .plan__etape { min-height: 55vh; display: flex; flex-direction: column; justify-content: center; color: var(--texte-doux); transition: color .6s var(--courbe); }
+  .plan__etape:global(.active) { color: var(--texte); }
+  .plan__etape p { margin: 0; font-size: 1.15rem; max-width: 38ch; }
+  .plan__nom { font-size: clamp(1.9rem, 1.3rem + 2vw, 3.2rem); line-height: 1.02; margin-bottom: .8rem; }
+  .plan__etape:global(.active) .plan__nom { font-style: italic; color: var(--accent); }
+  :global(.sans-js) .plan__piece rect { stroke-dashoffset: 0; }
+  :global(.sans-js) .plan__piece text { opacity: 1; }
+  :global(.sans-js) .plan__etape { color: var(--texte); min-height: 0; margin-bottom: 2.5rem; }
+  @media (max-width: 860px) {
+    .plan { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .plan__dessin { top: var(--hauteur-entete); z-index: 1; padding: .75rem 0 1rem; background: var(--rose-poudre); margin-inline: calc(var(--gouttiere) * -1); padding-inline: var(--gouttiere); }
+    .plan__etape { min-height: 45vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .plan__piece rect { stroke-dashoffset: 0; }
+    .plan__piece text { opacity: .75; }
+  }
+</style>

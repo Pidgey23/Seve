@@ -1,0 +1,46 @@
+---
+import { getCollection, render } from 'astro:content';
+
+interface Props {
+  soin: string;
+}
+const { soin } = Astro.props;
+const questions = (await getCollection('faq', (q) => q.data.soin.id === soin)).sort((a, b) => a.data.ordre - b.data.ordre);
+const rendus = await Promise.all(questions.map(async (q) => ({ q, Contenu: (await render(q)).Content })));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: questions.map((q) => ({
+    '@type': 'Question',
+    name: q.data.question,
+    acceptedAnswer: { '@type': 'Answer', text: (q.body ?? '').trim() },
+  })),
+};
+---
+{rendus.length > 0 && (
+  <div class="faq">
+    {rendus.map(({ q, Contenu }) => (
+      <details class="faq__item" name={`faq-${soin}`}>
+        <summary class="faq__question"><span>{q.data.question}</span><span class="faq__signe" aria-hidden="true"></span></summary>
+        <div class="faq__reponse"><Contenu /></div>
+      </details>
+    ))}
+  </div>
+  <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+)}
+
+<style>
+  .faq { display: grid; gap: .5rem; max-width: 52rem; }
+  .faq__item { border-radius: var(--rayon); transition: background-color .5s var(--courbe); }
+  .faq__item[open] { background: var(--fond-2); }
+  .faq__question { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem; min-height: 3rem; padding: 1.1rem 1.25rem; cursor: pointer; list-style: none; font-family: var(--titre); font-size: clamp(1.3rem, 1.05rem + .8vw, 1.75rem); line-height: 1.2; font-variation-settings: "SOFT" 100; }
+  .faq__question::-webkit-details-marker { display: none; }
+  .faq__question:hover span:first-child { color: var(--marque); }
+  .faq__item[open] .faq__question span:first-child { font-style: italic; }
+  .faq__signe { position: relative; width: 1rem; height: 1rem; flex: none; }
+  .faq__signe::before, .faq__signe::after { content: ""; position: absolute; left: 0; top: 50%; width: 100%; height: 2px; margin-top: -1px; border-radius: 2px; background: var(--accent); transition: transform .5s var(--courbe); }
+  .faq__signe::after { transform: rotate(90deg); }
+  .faq__item[open] .faq__signe::after { transform: rotate(0); }
+  .faq__reponse { padding: 0 1.25rem 1.4rem; max-width: 60ch; font-size: 1.1rem; }
+  .faq__reponse :global(p) { margin: 0; }
+</style>
