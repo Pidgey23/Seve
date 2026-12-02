@@ -1,4 +1,4 @@
-# Sève — cabinet de santé à Namur
+# Sève cabinet de santé à Namur
 
 Site vitrine d'un cabinet pluridisciplinaire (ostéopathie, kinésithérapie, diététique, sophrologie) à Namur, avec prise de rendez-vous en ligne.
 
@@ -55,28 +55,8 @@ Niveau visé : **WCAG 2.2 AA**. Détail dans [docs/audit-accessibilite.md](docs/
 
 Astro 7 (content collections, `astro:assets`), JavaScript vanilla, CSS sans framework, Pagefind, Leaflet, @astrojs/sitemap, @astrojs/rss. Polices auto-hébergées (Fraunces, Atkinson Hyperlegible Next). Déploiement continu sur GitHub Pages avec GitHub Actions.
 
-## Lancer le projet
-
-```bash
-npm install
-npm run dev       # développement sur http://localhost:4321/Seve/
-npm run build     # build + index de recherche Pagefind dans dist/
-npm run preview   # aperçu du site construit (la recherche ne marche qu'ici)
-```
-
-## Modifier le contenu
-
-| Je veux… | Fichier |
-|---|---|
-| changer un tarif, une durée, une spécialité | `src/content/praticiens/*.md` |
-| modifier la description d'un soin, ses étapes, « Bon à savoir » | `src/content/soins/*.md` |
-| ajouter une question fréquente | un fichier dans `src/content/faq/` |
-| publier un conseil | un fichier dans `src/content/articles/` |
-| changer les horaires, congés, jours fériés | `src/data/agenda.json` |
-| changer l'adresse, le téléphone, brancher Formspree | `src/data/cabinet.json` |
-
 ## Crédits
 
 Photos Unsplash, détaillées dans [src/assets/CREDITS.md](src/assets/CREDITS.md). Les personnes photographiées ne sont pas les praticiens. Icônes Lucide, plan © contributeurs OpenStreetMap.
 
-Conception et développement : Pidgey23.
+Conception et développement : Pasque Julien
