@@ -1,0 +1,83 @@
+---
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
+import photo from '../assets/cabinet/hero-veranda.jpg';
+
+const avis = (await getCollection('avis')).sort((a, b) => a.data.ordre - b.data.ordre);
+const soins = new Map((await getCollection('soins')).map((s) => [s.id, s.data.nom]));
+const praticiens = new Map((await getCollection('praticiens')).map((p) => [p.data.soin.id, p.data.prenom]));
+const fond = await getImage({ src: photo, width: 960, format: 'webp' });
+---
+<section class="avis" aria-roledescription="carrousel" aria-labelledby="titre-avis" data-avis>
+  <div class="avis__fond" style={`background-image:url(${fond.src})`} aria-hidden="true"></div>
+  <div class="conteneur">
+    <h2 class="avis__titre" id="titre-avis">Ce qu'en disent <em>nos patients.</em></h2>
+    <div class="avis__piste" data-avis-piste aria-live="polite">
+      {avis.map((a, i) => (
+        <figure class:list={['avis__item', { 'est-actif': i === 0 }]} role="group" aria-roledescription="avis" aria-label={`${i + 1} sur ${avis.length}`} data-avis-item>
+          <blockquote><p>« {a.data.texte} »</p></blockquote>
+          <figcaption>
+            {a.data.auteur}
+            <span class="avis__soin">{soins.get(a.data.soin.id)}{praticiens.has(a.data.soin.id) && ` avec ${praticiens.get(a.data.soin.id)}`}</span>
+          </figcaption>
+        </figure>
+      ))}
+    </div>
+    <div class="avis__commandes" data-avis-commandes hidden>
+      <div class="avis__fleches">
+        <button class="avis__fleche avis__fleche--prec" type="button" data-avis-prec aria-label="Avis précédent"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-fleche"></use></svg></button>
+        <button class="avis__fleche" type="button" data-avis-suiv aria-label="Avis suivant"><svg class="icone" aria-hidden="true" focusable="false"><use href="#i-fleche"></use></svg></button>
+      </div>
+      <span class="avis__compteur" aria-hidden="true"><span data-avis-numero>1</span> / {avis.length}</span>
+      <div class="avis__points">
+        {avis.map((a, i) => (
+          <button class="avis__point" type="button" aria-label={`Avis ${i + 1} : ${a.data.auteur}`} aria-current={i === 0 ? 'true' : undefined} data-avis-point></button>
+        ))}
+      </div>
+    </div>
+    <p class="avis__mention">Avis fictifs, cabinet de démonstration.</p>
+  </div>
+</section>
+
+<script>
+  import { initAvis } from '../scripts/avis.js';
+  initAvis();
+</script>
+
+<style>
+  .avis { position: relative; color: var(--sable); overflow: hidden; isolation: isolate; padding-block: clamp(5rem, 11vw, 8rem); }
+  .avis__fond { position: absolute; inset: -40px; z-index: -1; background-size: cover; background-position: center; filter: blur(22px) brightness(.45) saturate(.9); }
+  .avis::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(to bottom, var(--fond), transparent 9%, transparent 91%, var(--fond)); }
+  .avis__titre { font-size: clamp(1.6rem, 1.2rem + 1.4vw, 2.4rem); margin-bottom: clamp(1.5rem, 4vw, 3rem); }
+  .avis__titre em { color: var(--terracotta-clair); }
+
+  .avis__piste { display: grid; gap: 3rem; }
+  .avis__item { margin: 0; }
+  .avis__item blockquote { margin: 0; }
+  .avis__item p { margin: 0; max-width: 24ch; font-family: var(--titre); font-style: italic; font-weight: 300; font-variation-settings: "SOFT" 100, "opsz" 144; font-size: clamp(1.6rem, 1.1rem + 2vw, 2.8rem); line-height: 1.1; letter-spacing: -.015em; }
+  .avis__item figcaption { margin-top: 1.5rem; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; font-weight: 600; }
+  .avis__soin { display: inline-flex; align-items: center; gap: .45rem; font-weight: 400; font-size: .95rem; opacity: .9; }
+  .avis__soin::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--terracotta-clair); }
+
+  /* Carrousel : actif seulement quand le script a pris la main. */
+  .avis:global(.avis--carrousel) .avis__piste { gap: 0; touch-action: pan-y; }
+  .avis:global(.avis--carrousel) .avis__item { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateX(2rem); transition: opacity .7s var(--courbe), transform .7s var(--courbe), visibility 0s .7s; }
+  .avis:global(.avis--carrousel) .avis__item.est-actif { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  .avis:global(.avis--carrousel) .avis__item.sort-gauche { transform: translateX(-2rem); }
+  .avis:global(.avis--carrousel) .avis__item p { font-size: clamp(1.9rem, 1.1rem + 3vw, 4.2rem); }
+
+  .avis__commandes { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 2.5rem; }
+  .avis__commandes[hidden] { display: none; }
+  .avis__fleches { display: flex; gap: .6rem; }
+  .avis__fleche { width: 3.25rem; height: 3.25rem; display: grid; place-items: center; padding: 0; border-radius: 50%; border: 1px solid rgb(246 242 234 / .5); background: transparent; color: inherit; cursor: pointer; transition: background-color .3s var(--courbe), color .3s var(--courbe); }
+  .avis__fleche:hover { background: var(--sable); color: var(--encre); }
+  .avis__fleche--prec .icone { transform: scaleX(-1); }
+  .avis__compteur { min-width: 3.5rem; font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+  .avis__points { display: flex; gap: .4rem; flex: 1; min-width: 10rem; max-width: 22rem; }
+  .avis__point { position: relative; flex: 1; height: 2.75rem; padding: 0; border: 0; background: none; cursor: pointer; }
+  .avis__point::before { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 3px; margin-top: -1.5px; border-radius: 3px; background: rgb(246 242 234 / .3); transition: background-color .3s var(--courbe); }
+  .avis__point:hover::before { background: rgb(246 242 234 / .6); }
+  .avis__point[aria-current="true"]::before { background: var(--terracotta-clair); }
+
+  .avis__mention { margin: 1.5rem 0 0; font-size: .9rem; opacity: .85; }
+</style>

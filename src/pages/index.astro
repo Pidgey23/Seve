@@ -7,7 +7,7 @@ import ListeArticles from '../components/ListeArticles.astro';
 import AppelFinal from '../components/AppelFinal.astro';
 import Manifeste from '../components/Manifeste.astro';
 import PhraseOrientation from '../components/PhraseOrientation.astro';
-import AvisDefilement from '../components/AvisDefilement.astro';
+import AvisCarrousel from '../components/AvisCarrousel.astro';
 import Feuille from '../components/Feuille.astro';
 import Mosaique from '../components/Mosaique.astro';
 import { photosCabinet } from '../lib/photos';
@@ -75,7 +75,7 @@ const derniersArticles = (await articlesTries()).slice(0, 3);
     </div>
   </section>
 
-  <AvisDefilement />
+  <AvisCarrousel />
 
   <section class="section conteneur" aria-labelledby="titre-cabinet">
     <Mosaique grande={photosCabinet.entree} petite={photosCabinet.salleAttente} altGrande="La grande double porte en bois du cabinet, de plain-pied sur la rue" altPetite="Un coin de la salle d’attente, avec deux canapés et une plante">

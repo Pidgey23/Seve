@@ -1,64 +1,56 @@
-import { mouvementReduit } from './mouvement.js';
-
 export function initAvis() {
   const section = document.querySelector('[data-avis]');
   if (!section) return;
   const items = [...section.querySelectorAll('[data-avis-item]')];
+  const points = [...section.querySelectorAll('[data-avis-point]')];
+  const piste = section.querySelector('[data-avis-piste]');
   const numero = section.querySelector('[data-avis-numero]');
-  const progression = section.querySelector('[data-avis-progression]');
-  const suivant = section.querySelector('[data-avis-suivant]');
   const n = items.length;
+  if (n < 2) return;
 
-  if (mouvementReduit() || n < 2) {
-    section.classList.add('avis--statique');
-    return;
-  }
-
-  suivant.hidden = false;
+  section.classList.add('avis--carrousel');
+  section.querySelector('[data-avis-commandes]').hidden = false;
   let actif = 0;
 
-  const mesurer = () => {
-    const rect = section.getBoundingClientRect();
-    const parcours = rect.height - window.innerHeight;
-    const p = parcours > 0 ? Math.min(Math.max(-rect.top / parcours, 0), 0.9999) : 0;
-    return p * n;
+  const afficher = (cible, sens) => {
+    const suivant = (cible + n) % n;
+    if (suivant === actif) return;
+    items.forEach((item, i) => {
+      item.classList.toggle('est-actif', i === suivant);
+      item.classList.toggle('sort-gauche', i === actif && sens > 0);
+      item.inert = i !== suivant;
+    });
+    points.forEach((point, i) => {
+      if (i === suivant) point.setAttribute('aria-current', 'true');
+      else point.removeAttribute('aria-current');
+    });
+    numero.textContent = String(suivant + 1);
+    actif = suivant;
   };
 
-  let attente = false;
-  const maj = () => {
-    attente = false;
-    const position = mesurer();
-    const index = Math.floor(position);
-    if (index !== actif) {
-      actif = index;
-      items.forEach((item, i) => item.classList.toggle('est-actif', i === actif));
-      numero.textContent = String(actif + 1);
-      suivant.textContent = '';
-      suivant.append(actif === n - 1 ? 'Continuer' : 'Avis suivant');
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('class', 'icone');
-      svg.setAttribute('aria-hidden', 'true');
-      const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-      use.setAttribute('href', '#i-fleche');
-      svg.append(use);
-      suivant.append(svg);
-    }
-    progression.style.transform = `scaleX(${(position - index).toFixed(3)})`;
-  };
+  items.forEach((item, i) => { item.inert = i !== 0; });
 
-  window.addEventListener('scroll', () => {
-    if (attente) return;
-    attente = true;
-    requestAnimationFrame(maj);
-  }, { passive: true });
+  section.querySelector('[data-avis-prec]').addEventListener('click', () => afficher(actif - 1, -1));
+  section.querySelector('[data-avis-suiv]').addEventListener('click', () => afficher(actif + 1, 1));
+  points.forEach((point, i) => point.addEventListener('click', () => afficher(i, i > actif ? 1 : -1)));
 
-  suivant.addEventListener('click', () => {
-    const rect = section.getBoundingClientRect();
-    const parcours = rect.height - window.innerHeight;
-    const haut = window.scrollY + rect.top;
-    const cible = actif === n - 1 ? haut + rect.height : haut + ((actif + 1) / n) * parcours + 2;
-    window.scrollTo({ top: cible, behavior: 'smooth' });
+  section.addEventListener('keydown', (e) => {
+    if (!e.target.closest('button')) return;
+    if (e.key === 'ArrowRight') { e.preventDefault(); afficher(actif + 1, 1); }
+    if (e.key === 'ArrowLeft') { e.preventDefault(); afficher(actif - 1, -1); }
   });
 
-  maj();
+  // Glissement au doigt (pas à la souris, pour garder la sélection de texte).
+  let depart = null;
+  piste.addEventListener('pointerdown', (e) => {
+    depart = e.pointerType === 'mouse' ? null : { x: e.clientX, y: e.clientY };
+  });
+  piste.addEventListener('pointerup', (e) => {
+    if (!depart) return;
+    const dx = e.clientX - depart.x;
+    const dy = e.clientY - depart.y;
+    depart = null;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) afficher(actif + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+  });
+  piste.addEventListener('pointercancel', () => { depart = null; });
 }
